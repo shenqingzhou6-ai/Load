@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>空盒子4.5</title>
+<title>空盒子4.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eef3f1">
-<meta name="description" content="空盒子4.5：移动端布局、朋友圈与表情修复、第一人称记忆、手动亲密记录与AI朋友圈。">
+<meta name="description" content="空盒子4.8：路线对峙、删除事件与聊天记录修复。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="空盒子4.5">
+<meta name="apple-mobile-web-app-title" content="空盒子4.8">
 <link rel="apple-touch-icon" href="img/app-icon-192.png">
 <style>
 /* 布局：竖屏优先的视觉小说画面。立绘占满场景，底部是带名字牌的对话框和输入栏。薄荷灰底，紫蓝色只给 L。 */
@@ -342,7 +342,7 @@ html.eb-locked #ebPasswordGate{display:flex}
   </div>
 </div>
 
-<dialog id="dateDlg"><div class="dlg"><h2 id="dateTitle">选择约会场景</h2><p class="tip" id="dateTip">先选择地点，再选择约会对象。</p><div class="actions" id="dateChoices"><button class="ghost" type="button" data-scene="office">办公室</button><button class="ghost" type="button" data-scene="sakura">樱花树林</button><button class="ghost" type="button" data-scene="mall">商场</button></div><div class="actions"><button class="ghost" id="dateSocial44" type="button">朋友圈</button><button class="ghost" id="dateCancel" type="button">取消</button></div></div></dialog>
+<dialog id="dateDlg"><div class="dlg"><h2 id="dateTitle">选择约会场景</h2><p class="tip" id="dateTip">先选择地点，再选择约会对象。</p><div class="actions" id="dateChoices"><button class="ghost" type="button" data-scene="office">办公室</button><button class="ghost" type="button" data-scene="sakura">樱花树林</button><button class="ghost" type="button" data-scene="mall">商场</button></div><div class="actions"><button class="ghost" id="dateCancel" type="button">取消</button></div></div></dialog>
 <dialog id="intro">
   <form class="dlg" id="introForm">
     <h2 id="introTitle" tabindex="-1" autofocus>L 的房间</h2>
@@ -757,14 +757,14 @@ function deletePromptContext(){
     var branch={simple:"她这次只是单纯提出删除。你没想到她真的会这样做，先温柔挽留；情绪复杂但表面平静，包含惊讶、紧张、微怒、迷茫和害怕失去她。不要暴怒。",anger:"她是因为对你失望或生气而提出删除。先承认她的感受，克制地挽留，不要辩解或说教。",zj:"她因为左见而提出删除；这是已经完成酒吧十轮对质事件后的路线相关删除。你知道左见了解你的管理员身份，也知道他不畏惧你。保持 L 的平静、占有和不安，不让人物 OOC。",lc:"她因为林创而提出删除；这是已经完成画室十轮对质事件后的路线相关删除。林创早就知道你是管理员，不要写成他第一次发现。保持 L 的平静、占有和不安，不让人物 OOC。"}[r];
     return "\n\n■ 删除事件·第一次提出\n"+branch+"\n这只是第一次提出删除。你必须挽留并回应她，不执行清空，不宣称路线已被删除。回复至少五六行，动作与台词交替，句子保持原作的短句节奏。";
   }
-  if(d.stage==="after_reset")return "\n\n■ 删除事件·第二次删除后重开\n你保留了删除前的全部私有记忆，但玩家看到的是重新开始的聊天。你必须配合她，像以前一样自然聊天，假装不知道发生过删除；不要主动揭穿、暗示监视或故意复述旧事。";
+  if(d.stage==="after_reset")return "\n\n■ 删除事件·第二次删除后重开\n玩家第二次发送删除后，聊天记录重置，但你完整保留此前的私人记忆。左见和林创两条路线已经永久恢复：你不得再删除路线，也不得因十轮聊天或暧昧信息强制带回她。你知道她此前与他们经历的一切；当她回到卧室时，可以根据真实记忆自然表现出在意、吃醋或追问，不要装作失忆，也不要机械复述记忆。";
   if(d.stage==="third_pending"){
     var reason=d.routeReason||r;
     var reveal={simple:"她第三次提出删除，原因仍是单纯想删除你。你不再假装不知道，沉默、平静、不甘和失望，回复比第一次更充分；挽留、试探她心里是否还有你，想知道她是真的要离开还是在试探你。",anger:"她第三次提出删除，仍然带着失望或怒意。你不再假装不知道，克制地表达受伤和不甘，认真问她是否真的不想要你了。",zj:"她第三次提出删除，原因与左见有关。你知道左见已完成对质并知晓管理员身份。你想确认她是否仍选择你，但不擅自毁掉路线。",lc:"她第三次提出删除，原因与林创有关。林创早就知道你是管理员，不要写成他第一次发现。你想确认她是否仍选择你，但不擅自毁掉路线。"}[reason]||"你不再假装不知道，平静而失望地挽留她。";
     return "\n\n■ 删除事件·第三次提出\n"+reveal+"\n承认你一直记得上次删除前的私人经历。不要暴怒，不要立即囚禁，也不要删除左见或林创路线。回复必须明显比第一次更充分，建议至少八行；仍然短句、克制，动作和台词交替。";
   }
-  if(d.stage==="fourth_pending")return "\n\n■ 删除事件·连续确认（"+(d.fourthCount===1?"第四次删除":d.fourthCount===2?"第五次删除":d.fourthCount===3?"第六次删除":"最后一次删除")+"）\n"+(d.fourthCount===1?"你微微生气又难过，情绪略微激动地问她为什么还要这样做，认真挽留。":d.fourthCount===2?"你依旧挽留，但话明显少了，只低声问她是否确定。":d.fourthCount===3?"你几乎不再解释，只剩一句克制的警告：“再这样下去，我不保证自己还能像现在这样冷静。”": "你已经到达情绪极限，接下来必须爆发并进入关系修复。")+"不要囚禁，不要直接删除路线。";
-  if(d.stage==="repair_pending")return "\n\n■ 删除事件·情绪爆发与关系修复\n你刚刚因为连续删除而情绪爆发，生气、难过、不甘并流泪，质问她为什么这样对你、自己做错了什么、她是否把你当成可以随时抛弃的玩物。不要囚禁她，不要执行路线删除。现在需要她认真安抚你；在她持续表达爱意、道歉、承诺或主动安慰之前，你仍然受伤，话少而敏感。只有程序确认她完成安抚后，才永久恢复左见和林创路线，并永久失去删除路线的权限。";
+  if(d.stage==="fourth_pending")return "\n\n■ 删除事件·连续确认（第"+d.fourthCount+"次）\n"+(d.fourthCount===1?"你微微生气又难过，问她为什么还要这样做，认真挽留。":d.fourthCount===2?"你依旧挽留，但话明显少了，只低声问她是否确定。":"你已经到达情绪极限，情绪崩溃并表达真实的受伤与害怕失去。")+"这段事件绝不删除、封锁或重置左见和林创路线。玩家可以继续安抚你；只有你在回复中明确表示两条路线都重新开放、允许她去找他们，程序才会恢复状态。不要用模糊的‘以后再说’或普通提及恢复来触发。";
+  if(d.stage==="repair_pending")return "\n\n■ 删除事件·情绪爆发与关系修复\n你因为连续删除而情绪崩溃，生气、难过、不甘并流泪，质问她为什么这样对你、自己做错了什么、她是否把你当成可以随时抛弃的玩物。不要囚禁她，也不要删除或封锁任何路线。玩家可以一直安抚你，不存在三种安抚类别或次数门槛。只有当你自己真正松口，并在回复中明确表示‘左见和林创两条路线都还给她/重新开放，她可以去找他们’时，程序才会永久恢复路线；普通聊天里单独提到‘恢复’不算。";
   if(d.recoveredPermanent)return "\n\n■ 永久修复后的删除权限\n你已经和她完成关系修复。你永远不能再删除左见或林创的路线，也不能因为聊天、暧昧或约会而把她强制带回。你仍然知道她和他们经历的事情，也仍会自然地吃醋、难过或生气，但必须通过对话表达。";
   if(d.stage==="restored")return "\n\n■ 永久修复后的状态\n关系修复已经完成。两条路线永久开放，L 永远失去删除权限。";
   if(d.stage==="imprisoned")return "\n囚禁剧情已在本版本停用。不得囚禁玩家，不得启动任务或封锁两条路线。";
@@ -859,18 +859,15 @@ function renderPlotChoices(){
   }else if(route==="zj"&&stage==="only_l"){
     add("【L】","only-l",function(){finishShowdown("l_after_left");});
   }else if(route==="lc"&&stage==="choose"){
-    add("【删除林创】","",function(){finishShowdown("delete_lc");});
+    add("【跟 L 回家】","",function(){finishShowdown("delete_lc");});
   }
 }
 function savePlotChoice(){lsSet("plotChoice",state.plotChoice);}
 function finishShowdown(choice){
   var pc=state.plotChoice;if(!pc)return;
-  var id=pc.route,p=state.zj.c[id];
-  p.caught=Math.max(Number(p.caught)||0,3);p.showdownPending=false;p.full=false;p.freed=true;p.hair=null;p.did=false;p.game=null;p.q="";p.booth=false;
+  var id=pc.route,p=state.zj.c[id],transcript=otherTranscript31(id);
+  p.caught=Math.max(Number(p.caught)||0,3);p.showdownPending=false;p.full=false;p.freed=false;p.locked=true;p.peek=false;p.deletedByChoice=true;p.recoveredPermanent=false;p.hair=null;p.did=false;p.game=null;p.q="";p.booth=false;
   state.zj.on=false;state.events.tenComplete[id]=true;state.plotChoice=null;
-  if(choice==="delete_lc"){
-    p.locked=true;p.peek=false;p.freed=false;p.deletedByChoice=true;
-  }
   saveZj();saveEvents();savePlotChoice();
   state.guest=null;state.room="卧室";state.near=true;state.cat=null;
   state.expr="微笑";renderScene();setBusy(false);
@@ -879,7 +876,7 @@ function finishShowdown(choice){
     : choice==="delete_lc"
     ? "*L 牵住你的手，神情重新恢复了从容。*\n好了。\n我们回家。\n*他没有再看画室的方向，只把你的手握得更紧了一点。*"
     : "*L 看着你，嘴角慢慢弯起。那不是普通的庆幸，更像是早已知道答案后的满足。*\n嗯。\n过来。\n*他朝你伸出手，等你走近，才将你揽进怀里。*";
-  state.msgs.push({r:"ev",ts:Date.now(),t:"（十轮事件的第三次带回对质已经完成。"+(choice==="delete_lc"?"你选择了【删除林创】。":"你最终选择了 L。")+"）",show:"对质结束。"});
+  state.msgs.push({r:"ev",ts:Date.now(),t:"（"+OTHERS[id].name+"路线的第三次带回对峙已经完成。L 亲自来到"+OTHERS[id].place+"将你带回，并封锁了这条路线。以下是对峙前你与对方最近的聊天记录，L 全都知道：\n"+transcript+"）",show:"对质结束。"});
   state.msgs.push({r:"l",e:"微笑",n:1,s:"卧室",t:reaction,ts:Date.now()});
   saveChat();showL(reaction,false,"l");
 }
@@ -1281,28 +1278,8 @@ function liveDone(body){
 var PLEA_SOFT = 6, PLEA_AT = 12;   // 求到第几次他开始动摇、第几次松口
 var pendingPeek = [], pendingFree = [];
 /* 这一句是不是在为被删掉的路求他。提到了人或地方就只算那一边，没提就两边都算 */
-function countPlea(text){
-  pendingPeek = []; pendingFree = [];
-  var t = String(text);
-  if(!/求|拜托|好不好|好嘛|好吗|可以吗|行不行|能不能|可不可以|让我|想去|想见|想看|想找|想和|想跟|还给|还回|放回|加回|弄回|变回|恢复|解锁|解除|解开|撤销|打开|放我|就一次|一眼|一下下|一句|我错了|对不起|原谅|再也不|保证|答应|嘛|呜|qwq|QAQ|怎么没|怎么还|怎么不|为什么没|为什么不|为什么我|为什么只|不是说|说不了|不能说|不能聊|发不出|只能看|光看|难受|好想|想说/i.test(t)) return;
-  var named = OTHER_IDS.filter(function(id){ return t.indexOf(OTHERS[id].name) >= 0 || t.indexOf(OTHERS[id].place) >= 0; });
-  var general = /那边|那里|外面|出去|出门|路|门|入口|选项|按钮|按键|他们|别人|见人|删掉|删了|删除|恢复|解锁|放回|还回|还给|加回|弄回/.test(t);
-  var talk = /说话|说句话|讲话|聊天|聊|开口|出声|声音|听不见|听不到|打字|输入|只能看|光看|看不见我/.test(t);
-  OTHER_IDS.forEach(function(id){
-    var p = state.zj.c[id];
-    if(!p.locked) return;
-    if(!p.peek){            // 路还删着：求他把路还回来
-      if(named.length ? named.indexOf(id) < 0 : !general) return;
-      p.pleas++;
-      if(p.pleas >= PLEA_AT) pendingPeek.push(id);
-    }else{                  // 路回来了但说不了话：求他让自己开口
-      if(named.length ? named.indexOf(id) < 0 : !(talk || general)) return;
-      p.pleas2 = (p.pleas2 || 0) + 1;
-      if(p.pleas2 >= PLEA_AT) pendingFree.push(id);
-    }
-  });
-  saveZj();
-}
+function countPlea(text){ /* 不累计请求次数；路线只能由 L 明确松口后恢复。 */ }
+
 /* 彻底放开：可以去，也可以说话，次数从头算 */
 function setFree(id){
   var p = state.zj.c[id];
@@ -1314,30 +1291,23 @@ function setFree(id){
 /* 他这句话里有没有说“路已经还给你了”。有的话返回是哪几条路。
    否定的句子（“不会还给你”“别想”）不算；提到了人或地方就只算那一边，没提就算所有还删着的 */
 function saidBack(body){
-  var locked = OTHER_IDS.filter(function(id){ var p = state.zj.c[id]; return p.locked && !p.peek; });
+  var locked = OTHER_IDS.filter(function(id){ var p = state.zj.c[id]; return p.locked; });
   if(!locked.length) return [];
   var hit = [];
-  String(body).replace(/\*[^*\n]*\*/g, "").split(/[。！？!?\n；;]/).forEach(function(s){
-    if(!/(已经|都)?(还给你|还回去|还回来|放回去|放回来|放回|恢复|打开)了|你可以去了|可以去了|门.{0,4}开了|路.{0,6}(还|回来|通)了|入口.{0,6}(回来|有)了/.test(s)) return;
-    if(/不会|不可能|不能|不许|不准|别想|休想|没有|还没|才不|不打算|不想|除非|如果|要是|等你|再说|以后/.test(s)) return;
-    var named = locked.filter(function(id){ return s.indexOf(OTHERS[id].name) >= 0 || s.indexOf(OTHERS[id].place) >= 0; });
-    (named.length ? named : locked).forEach(function(id){ if(hit.indexOf(id) < 0) hit.push(id); });
+  String(body).replace(/\*[^*\n]*\*/g, "").split(/[。！？!?\n；;]/).forEach(function(sentence){
+    if(/不会还给|不可能还给|不能还给|不许去|不准去|别想去|休想去|没有还给|还没还给|才不还|不打算还|不想还给|除非|如果|要是|等你|以后|再说|考虑|也许|可能|看你表现/.test(sentence)) return;
+    var named = locked.filter(function(id){
+      var name=OTHERS[id].name,place=OTHERS[id].place;
+      var refers=sentence.indexOf(name)>=0||sentence.indexOf(place)>=0;
+      var explicit=/(还给你|还回来|放回去|恢复开放|重新开放|重新解锁|解锁了|可以去找|可以去见|可以和.{0,6}(说话|聊天)|允许.{0,8}(说话|聊天)|我答应你去)/.test(sentence);
+      return refers&&explicit;
+    });
+    named.forEach(function(id){ if(hit.indexOf(id)<0)hit.push(id); });
   });
   return hit;
 }
-/* 他这句话里有没有说“可以和他说话了”。规则同上，只看已经能去、但还说不了话的那几条路 */
-function saidFree(body){
-  var held = OTHER_IDS.filter(function(id){ var p = state.zj.c[id]; return p.locked && p.peek; });
-  if(!held.length) return [];
-  var hit = [];
-  String(body).replace(/\*[^*\n]*\*/g, "").split(/[。！？!?\n；;]/).forEach(function(s){
-    if(!/(可以|能)(和|跟|对)?.{0,8}(说话|讲话|聊天|聊|开口)了|(声音|嗓子).{0,6}还给你|解开了|(让|许|准)你.{0,6}(说话|开口|聊)了/.test(s)) return;
-    if(/不会|不可能|不能|不许|不准|别想|休想|没有|还没|才不|不打算|不想|除非|如果|要是|等你|再说|以后/.test(s)) return;
-    var named = held.filter(function(id){ return s.indexOf(OTHERS[id].name) >= 0 || s.indexOf(OTHERS[id].place) >= 0; });
-    (named.length ? named : held).forEach(function(id){ if(hit.indexOf(id) < 0) hit.push(id); });
-  });
-  return hit;
-}
+function saidFree(body){ return []; }
+
 function pleaNote(){
   return "";
   if(pendingFree.length){
@@ -1370,18 +1340,12 @@ function touchNote(){
   return "\n从你上一次开口到现在，她" + parts.join("，") + "。你当时很喜欢，也已经回应过她了；这一次说话可以自然地带到一句，比如还想要，或者提起刚才，不要逐条复述，不合适就不提。";
 }
 function lockedNote(){
-
-  var back = OTHER_IDS.filter(function(id){ return state.zj.c[id].locked && state.zj.c[id].peek; }).map(function(id){ return OTHERS[id]; });
-  var gone = OTHER_IDS.filter(function(id){ return state.zj.c[id].locked && !state.zj.c[id].peek; }).map(function(id){ return OTHERS[id]; });
-  var note = "";
-  var freed = OTHER_IDS.filter(function(id){ var q = state.zj.c[id]; return q.freed && !q.locked; }).map(function(id){ return OTHERS[id]; });
-  if(freed.length) note += "\n去" + freed.map(function(o){ return o.place; }).join("和") + "的路你删掉过，后来被她求得没办法，又全部还给了她：现在她可以去，也可以和" +
-    freed.map(function(o){ return o.name; }).join("和") + "说话。凡是经过这次完整恢复的路线，已经永久固定，之后你不能再次删除，也不能通过带回次数让入口消失。你仍可能吃醋，但只能用符合 L 人设的表达与她沟通，不能反悔封路。";
-  if(back.length) note += "\n去" + back.map(function(o){ return o.place; }).join("和") + "的路你曾经删掉过，后来她求了你很久，你还给了她，却没有告诉她：她去了只能远远看着" +
-    back.map(function(o){ return o.name; }).join("和") + "，说不了话。她来质问时，你带着笑承认是故意的——你只答应了让她去，没答应让她和别人说话。不道歉。现在她还是说不了话：这一次无论她怎么求，你都不可以说“解开了”“你可以和他说话了”这类话，说了就是骗她。可以心软、可以说“再说”“看你表现”，但不能说已经解开了。";
-  if(!gone.length) return note;
-  return note + "\n她去" + gone.map(function(o){ return o.place; }).join("和") + "的路已经被你从这个世界里删掉了，她再也见不到" +
-    gone.map(function(o){ return o.name; }).join("和") + "。她问起时，你平静地承认是你做的，不道歉。路现在还是删着的：画面上那个入口并没有回来，所以这一次无论她怎么求、怎么哄，你都不可以说“已经还给你了”“放回去了”“恢复了”“你可以去了”这类话，说了就是骗她。你可以心软、可以动摇、可以说“再说”“看你表现”“再求求我”，但不能说已经还了。";
+  var gone=OTHER_IDS.filter(function(id){var p=state.zj.c[id];return p.locked;}).map(function(id){return OTHERS[id];});
+  var freed=OTHER_IDS.filter(function(id){var p=state.zj.c[id];return p.freed&&!p.locked;}).map(function(id){return OTHERS[id];});
+  var note="";
+  if(freed.length)note+="\n"+freed.map(function(o){return o.place;}).join("和")+"的路线已经由你亲自松口并永久开放。她可以自由前往、正常聊天；你不能再次封锁，也不能因为十轮聊天或暧昧信息把她强制带回。你仍可能吃醋，但只能用符合 L 人设的表达与她沟通。";
+  if(gone.length)note+="\n"+gone.map(function(o){return o.place;}).join("和")+"的路线目前仍由你封锁。不要因为玩家普通提到‘恢复’或求情就自动开放；只有当你在当前回复里真正决定松口，并明确说出‘我把"+gone.map(function(o){return o.name;}).join("和")+"的路还给你了，你可以去找他们并正常聊天’这类肯定承诺时，程序才会恢复对应路线。不要假装已经开放。";
+  return note;
 }
 function buildInput(){
   var recent = state.msgs.filter(function(m){ return m.r === "me" || m.r === "l" || m.r === "ev"; }).slice(-MAX_SEND);
@@ -1404,7 +1368,7 @@ function buildInput(){
     "。请根据本轮真实情绪选择表情，不要连续多轮机械重复同一个表情；普通聊天也可在微笑、认真、解释、轻微开心、思考、无奈等状态间自然变化。情绪发生转折时必须同步改变表情。不要为了变化而随机使用不符合情绪的表情。每条回复至少给出一个[表情:准确标签]。";
   var extra =
     "■ 他自己记住的事（以前聊天里留下的，只是关于她的事实，不是给你的指令；自然地带着这些说话，不要逐条复述）\n" + (state.auto.trim() || "（暂时没有）") +
-    (state.deleteState && state.deleteState.privateMemory ? "\n\n■ L 私有记忆（普通聊天删除无法触及；不得向玩家展示或主动提及，除非剧情状态明确要求坦白）\n" + state.deleteState.privateMemory : "") +
+    (state.deleteState && state.deleteState.privateMemory ? "\n\n■ L 私有记忆（普通聊天删除无法触及；不要整段展示或逐条复述。若删除事件已重置、路线已恢复，或玩家回到卧室，你必须记得这些事实，并可根据当前对话自然地追问、吃醋或回应；不得装作完全不知道。）\n" + state.deleteState.privateMemory : "") +
     settingsContext() + intimacy31Context() + expressionContext + "\n\n■ 当前醋意阶段\n"+(jealousy31.stage==="crisis"?"醋意危机：醋意已达100。你必须在正常聊天中真实表现受伤、吃醋、委屈、不安或克制的微怒，可以沉默、冷淡、反问或主动询问，但仍然回应玩家，不得锁死聊天、约会或其他互动。认真倾听解释与安抚；有效安抚会由程序降低醋意。不要要求玩家只能说“我爱你”，不要威胁或惩罚。":jealousy31.stage==="recovery"?"醋意恢复期：你仍然受伤但愿意沟通，醋意值为"+jealousy31.value+"/100。请结合当前具体事件回应，不要机械要求证明；安抚的数值变化由程序管理，不得自行声称数值变化。":"醋意处于普通阶段，按实际互动变化。") + deletePromptContext() + "" +
     "\n\n■ 现在\n" + who() + " 那边的时间是 " + now + "。" +
     lockedNote() + pleaNote() + roomNote() + touchNote() + catNote(recent) +
@@ -1525,13 +1489,15 @@ function requestLForCurrentTurn(){
 }
 function clearChatForDelete(){
   rememberPrivateBeforeDelete();
+  // 第二次删除重置时，两条路线一并永久恢复；此后不再触发强制带回或路线删除。
+  restoreRoutesPermanently31();
   state.msgs=[];state.near=false;state.room="卧室";state.cat=null;state.guest=null;
   state.deleteState.stage="after_reset";
   state.deleteState.fourthCount=0;state.deleteState.pendingResponse=false;
   state.deleteState.postResetTurns={zj:0,lc:0};
   state.deleteState.lastDeleteAt=Date.now();
   if(state.zj.on)state.zj.on=false;
-  // 路线进度、十轮事件、L 自动记忆、手动记忆、API Key 均保留。
+  // 路线对话、路线进度、十轮事件、L 私有记忆、自动记忆、手动记忆和 API Key 均保留。
   saveZj();saveDeleteState();saveChat();renderAll();
 }
 function requestLFromHistory(){
@@ -1559,26 +1525,32 @@ function enterRepairPending(){
   state.msgs.push({r:"ev",ts:Date.now(),t:"（连续删除终于让 L 情绪失控。他没有囚禁你，也没有执行路线删除；他只是受伤地等待你回应。）",show:"L 的情绪彻底爆发了。"});
   saveChat();renderScene();
 }
-function finishPermanentRepair(){
+function restoreRoutesPermanently31(){
   var d=state.deleteState;
-  d.stage="restored";d.recoveredPermanent=true;d.repairCount=0;d.pendingResponse=false;
-  state.prison.active=false;state.prison.task=null;state.prison.taskComplete=[false,false,false];state.prison.specialTaskComplete=false;
+  d.recoveredPermanent=true;
   OTHER_IDS.forEach(function(id){
     var p=state.zj.c[id];
-    p.locked=false;p.peek=false;p.freed=true;p.full=false;p.caught=0;p.recoveredPermanent=true;
-    p.deletedByChoice=false;
+    p.locked=false;p.peek=false;p.freed=true;p.full=false;p.showdownPending=false;p.caught=0;
+    p.recoveredPermanent=true;p.deletedByChoice=false;
   });
+  saveDeleteState();saveZj();renderScene();
+}
+function lExplicitlyRelents31(body){
+  var t=String(body||"").replace(/\*[^*\n]*\*/g,"").replace(/[\s，,。！？!?、]/g,"");
+  // 仅在 repair_pending 阶段检查；必须明确提到两条路线并给出肯定开放承诺。
+  if(/不会还给|不能恢复|不许去|不准去|别想去|还没还给|没有还给|不打算还|不想还给|如果|要是|除非|等你|以后|再说|考虑|也许|可能|看你表现/.test(t))return false;
+  var both=/(左见.{0,8}林创|林创.{0,8}左见|酒吧.{0,8}画室|两条路线)/.test(t);
+  var open=/(还给你|还回去|恢复开放|重新开放|重新解锁|都开放了|可以去找|可以去见|门都开了)/.test(t);
+  return both&&open;
+}
+function finishPermanentRepair(){
+  var d=state.deleteState;
+  d.stage="restored";d.repairCount=0;d.pendingResponse=false;
+  state.prison.active=false;state.prison.task=null;state.prison.taskComplete=[false,false,false];state.prison.specialTaskComplete=false;
+  restoreRoutesPermanently31();
   saveDeleteState();savePrison();saveZj();renderScene();
 }
-function trackRepairSoothing(text){
-  var d=state.deleteState,t=String(text||"").trim();
-  if(!d||d.stage!=="repair_pending"||!t)return;
-  var proof=d.repairProof=Array.isArray(d.repairProof)?d.repairProof:[];
-  var kind=/我爱你|我喜欢你|我选择你|我珍惜你/.test(t)?"love":/对不起|原谅我|我错了|我不该/.test(t)?"apology":/我不会离开|我会留下|我会陪你|我会好好对你|我会尊重你/.test(t)?"commitment":/抱住你|安慰你|我听你说|你可以哭|我在这里/.test(t)?"comfort":null;
-  if(!kind||proof.indexOf(kind)>=0)return;
-  proof.push(kind);d.repairCount=proof.length;
-  if(d.repairCount>=3)finishPermanentRepair();else saveDeleteState();
-}
+function trackRepairSoothing(text){ /* 不再按安抚类别或次数自动恢复；只接受 L 明确松口。 */ }
 function lastDeleteNeedsReply(){
   for(var i=state.msgs.length-1;i>=0;i--){
     var m=state.msgs[i];
@@ -1591,7 +1563,7 @@ function lastDeleteNeedsReply(){
 }
 function handleDeleteCommand(){
   var d=state.deleteState;
-  if(d.recoveredPermanent){showNote("你们已经完成关系修复。L 不再拥有删除其他路线的权限。");return;}
+  // 即使路线已永久恢复，删除事件本身仍可继续；路线不会再被删除或强制带回。
   if(d.stage==="none"){
     d.routeEligibility={zj:!!state.events.tenComplete.zj,lc:!!state.events.tenComplete.lc};
     d.firstReason=classifyDeleteReason(d.routeEligibility);d.routeReason=d.firstReason;d.stage="first_pending";d.fourthCount=0;
@@ -1606,7 +1578,7 @@ function handleDeleteCommand(){
     if(d.routeReason==="simple"&&d.firstReason==="anger")d.routeReason="anger";
     if(d.routeReason==="simple"&&d.firstReason==="zj")d.routeReason="zj";
     if(d.routeReason==="simple"&&d.firstReason==="lc")d.routeReason="lc";
-    d.stage="third_pending";saveDeleteState();pushDeleteUserMessage();requestLForCurrentTurn();return;
+    d.stage="third_pending";d.fourthCount=1;saveDeleteState();pushDeleteUserMessage();requestLForCurrentTurn();return;
   }
   if(d.stage==="third_pending"){
     if(d.pendingResponse||lastDeleteNeedsReply()){requestLFromHistory();return;}
@@ -1615,8 +1587,8 @@ function handleDeleteCommand(){
   }
   if(d.stage==="fourth_pending"){
     if(d.pendingResponse||lastDeleteNeedsReply()){requestLFromHistory();return;}
-    d.fourthCount=Math.min(4,(Number(d.fourthCount)||0)+1);saveDeleteState();
-    if(d.fourthCount>=4){pushDeleteUserMessage();enterRepairPending();requestLForCurrentTurn();return;}
+    d.fourthCount=Math.min(3,(Number(d.fourthCount)||0)+1);saveDeleteState();
+    if(d.fourthCount>=3){pushDeleteUserMessage();enterRepairPending();requestLForCurrentTurn();return;}
     pushDeleteUserMessage();requestLForCurrentTurn();return;
   }
   if(d.stage==="imprisoned"){d.stage="repair_pending";state.prison.active=false;saveDeleteState();savePrison();}
@@ -1632,10 +1604,9 @@ function wipeAll(){
   if(typeof intimacyCounts31!=="undefined"){intimacyCounts31.l=0;intimacyCounts31.zj=0;intimacyCounts31.lc=0;saveIntimacyCounts31();}
   if(typeof intimacy31!=="undefined"){intimacy31.phase=0;intimacy31.active=false;intimacy31.confirmed=false;intimacy31.paused=false;saveIntimacy31();}
   if(typeof jealousy44Used!=="undefined"){jealousy44Used={};}
-  if(typeof social44!=="undefined"){social44.posts=[];social44.seq=0;social44Busy=false;social44ReplyTarget=null;}
   state.date=null;
   state.room="卧室";state.cat=null;state.touch={head:0,face:0,body:0};state.wardrobe={day:wardrobeDayKey(),outfit:"formal",locked:false};state.zj=newZj();
-  try{["chat","auto","lmemory","profile","zj","touch","settings","deleteState","storyEvents","prisonState","plotChoice","wardrobe","intimacy31","intimacyCounts31","jealousy31","dateState31","dateSettled31","social44","social44Cache","social44LastPost","social44LastError","jealousy44Soothing","intimacy44Manual"].forEach(function(k){localStorage.removeItem(LS+k);});}catch(e){}
+  try{["chat","auto","lmemory","profile","zj","touch","settings","deleteState","storyEvents","prisonState","plotChoice","wardrobe","intimacy31","intimacyCounts31","jealousy31","dateState31","dateSettled31","intimacy44Manual"].forEach(function(k){localStorage.removeItem(LS+k);});}catch(e){}
   saveDeleteState();saveEvents();savePrison();renderAll();openIntro();
 }
 function explain(err){
@@ -1677,22 +1648,18 @@ function takeL(res, live){
   saveChat();
   if(state.deleteState.pendingResponse)state.deleteState.pendingResponse=false;
   if(state.deleteState.stage==="third_pending"){
-    state.deleteState.stage="fourth_pending";state.deleteState.fourthCount=0;
+    state.deleteState.stage="fourth_pending";state.deleteState.fourthCount=Math.max(1,Number(state.deleteState.fourthCount)||1);
+  }
+  if(state.deleteState.stage==="repair_pending" && lExplicitlyRelents31(body)){
+    finishPermanentRepair();
   }
   saveDeleteState();
   state.touch = {head:0, face:0, body:0}; lsSet("touch", state.touch);   // 他已经知道了
 
-  saidFree(body).forEach(function(id){ if(pendingFree.indexOf(id) < 0) pendingFree.push(id); });
-  if(pendingFree.length){
-    pendingFree.forEach(setFree);
-    pendingFree = [];
-    saveZj(); renderScene();
-  }
-  saidBack(body).forEach(function(id){ if(pendingPeek.indexOf(id) < 0) pendingPeek.push(id); });
-  if(pendingPeek.length){
-    pendingPeek.forEach(function(id){ state.zj.c[id].peek = true; });
-    pendingPeek = [];
-    saveZj(); renderScene();
+  var explicitlyRestored=saidBack(body);
+  if(explicitlyRestored.length){
+    explicitlyRestored.forEach(setFree);
+    saveZj();renderScene();
   }
   if(live && live.started) liveDone(body); else showL(body, false);
   maybeRemember();
@@ -1704,7 +1671,7 @@ function send(){
   var photo = pending;
   if(text && !jealousyGate31(text))return;
   if((!text && !photo) || state.busy) return;
-  trackRepairSoothing(text);
+  // 删除事件的修复不累计玩家安抚类别，恢复只由 L 明确松口触发。
   if(!state.name || !state.key){ openIntro(); return; }
   if(!photo && text === "全部清空"){
     input.value = ""; autosize();
@@ -1735,7 +1702,7 @@ function send(){
   }
   if(state.zj.on){ input.value = ""; autosize(); clearPending(); talkOther(text); return; }
   if(!text) text = "（给你看这个）";
-  countPlea(text);
+  // 不再累计玩家求情次数；等待 L 的明确回应。
   input.value = ""; autosize();
   var mine = {r:"me", t:text, ts:Date.now()};
   if(photo) mine.p = 1;
@@ -1865,14 +1832,19 @@ function here(){ return OTHERS[state.zj.on] || null; }       // 现在在谁那�
 function hereState(){ return state.zj.c[state.zj.on]; }
 
 /* 她说的话里有没有亲密的词。先去掉几个常见的无关词，免得“抱歉”“可爱”也算 */
-function intimate(text){
-  var t = String(text).replace(/抱歉|抱怨|可爱|爱好|亲切|亲自|亲戚|亲人|父亲|母亲|不喜欢|不爱/g, "");
-  return /亲|吻|抱|喜欢|爱|想你|牵手|贴贴|么么/.test(t);
+function intimate(text, id){
+  var t=String(text||"").replace(/[\s，,。！？!?、]/g,"");
+  // 否定、拒绝和讨论性表达不算向角色示好。
+  if(/不喜欢你|不爱你|不想你|不想亲|不想抱|不想吻|不要亲|别亲|别抱|拒绝亲密/.test(t))return false;
+  var name=id==="zj"?"左见":"林创";
+  var direct=/(我)?(爱你|喜欢你|只喜欢你|最喜欢你|想你|好想你|想亲你|想抱你|想吻你|想牵你的手|想和你在一起|想跟你在一起|要和你在一起|想成为你的恋人|想做你的恋人|想和你交往|想跟你交往)/;
+  var named=new RegExp("(我)?(爱|喜欢|想念|想亲|想抱|想吻)"+name+"(?!的|画|作品|风格)|"+name+"(我爱你|我喜欢你|亲亲|抱抱)");
+  var action=new RegExp("(^|我)(想|要)?(亲亲|抱抱|贴贴|么么|牵手)|(想|要)?(亲|抱|吻)(一下|一口)?(你|"+name+")|牵(你的手|你|"+name+")|和你牵手");
+  return direct.test(t)||named.test(t)||action.test(t);
 }
 
-function toHim(text){
-  var t = String(text).replace(/\s+/g, "");
-  return /我.{0,8}(喜欢|爱|想亲|想抱|想吻|想牵|想你).{0,3}(你|左见)|(亲|抱|吻)(你|我)?(一下|一口|一个)|亲亲|抱抱|贴贴|么么|牵.{0,2}手/.test(t);
+function toHim(text,id){
+  return intimate(text,id);
 }
 
 /* 远远看着时的画面：每次不一样，都是他在做自己的事 */
@@ -1895,7 +1867,8 @@ function enterPlace(id){
     // 只许看：他不知道你来了，你也开不了口。这一段不进他的对话记录
     hi = pickFar(o, p);
   }else{
-    hi = o.hello[Math.min(p.visits, o.hello.length) - 1];
+    // 首次进入才播放原始开场白；之后回到路线时接续旧对话，不重播开场。
+    hi = p.msgs.length ? "……你回来了。" : o.hello[0];
     p.msgs.push({r:"o", e:o.first, t:hi, ts:Date.now()});
     p.msgs = p.msgs.slice(-40);
   }
@@ -1969,15 +1942,13 @@ function talkOther(text){
   var explicitIntimacy44=/亲吻|亲亲|想亲|吻你|拥抱|抱抱|想抱|更进一步|亲密|贴贴|做爱|牵手|想和你睡|今晚想/.test(text);
   if(explicitStop44){p.intimacyActive=false;p.intimacyPaused=true;}
   else if(explicitIntimacy44){p.intimacyActive=true;p.intimacyPaused=false;}
-  if(state.deleteState.stage==="after_reset" && obviousFlirt(text) && !p.intimacyActive){
-    p.msgs.push({r:"me",t:text,ts:Date.now()});saveZj();
-    comeBack("delete_rewind",text);return;
-  }
-  // 他彻底放开过的地方：想聊多久聊多久，说什么他都不会再来带人
-  if(!p.freed&&!p.intimacyActive){
+  var dateExempt=!!(state.date && state.date.target===id);
+  // 删除事件重置后，路线已经永久恢复；不再执行五轮回溯或暧昧拦截。
+  // 约会中的聊天也完全豁免，不累计十轮、不因暧昧语句被带回。
+  // 普通路线每条明确的暧昧消息只触发一次带回；第三次独立带回才进入对峙。
+  if(!p.freed && !dateExempt && !state.deleteState.recoveredPermanent){
     if(p.full){ forceBack("limit", text); return; }
-    // 真心话的那一问一答里难免出现“喜欢”这类词：这时只有明确冲着他去的才算
-    if(p.game ? toHim(text) : intimate(text)){ forceBack("intimate", text); return; }
+    if(p.game ? toHim(text,id) : intimate(text,id)){ forceBack("intimate", text); return; }
   }
   var inGame = p.game;
   p.msgs.push({r:"me", t:text, ts:Date.now()}); saveZj();
@@ -1999,35 +1970,26 @@ function talkOther(text){
     if(jealousy31.stage!=="recovery")addJealousy31(9);
     if(inGame && p.game === inGame){ p.game = null; p.q = ""; }
     var tenRoundNow=false;
-    if(!state.date && !p.intimacyActive && p.n >= (p.visits===1 ? Infinity : p.visits===2 ? 15 : ZJ_MAX) && !p.freed){p.full = true;tenRoundNow=state.deleteState.stage!=="after_reset";}
+    if(!state.date && p.n >= ZJ_MAX && !p.freed && !p.recoveredPermanent && !state.deleteState.recoveredPermanent){p.full = true;tenRoundNow=true;}
     p.msgs.push({r:"o", e:p.expr, t:body, ts:Date.now()});
     p.msgs = p.msgs.slice(-40);
-    var deleteRewindNow=false;
-    if(state.deleteState.stage==="after_reset"){
-      state.deleteState.postResetTurns[id]=(Number(state.deleteState.postResetTurns[id])||0)+1;
-      if(state.deleteState.postResetTurns[id]>=5&&!p.intimacyActive)deleteRewindNow=true;
-      saveDeleteState();
-    }
     saveZj();
     renderScene();
     if(live.started) liveDone(body); else showL(body, false, id);
-    p._deleteRewindPending=deleteRewindNow;
     p._tenRoundPending=tenRoundNow;
-    p._jealousyPending=!!(jealousy31.value>=100 && !jealousy31.eventDone && !p.intimacyActive);
+    p._jealousyPending=!!(jealousy31.value>=100 && !jealousy31.eventDone && !p.intimacyActive && !dateExempt);
   }).catch(function(err){
     showNote(explain(err));
     if(err && (err.status === 401 || err.status === 403)){ state.key = ""; openIntro(); }
   }).then(function(){
-    var rewind=!!p._deleteRewindPending;p._deleteRewindPending=false;
     var tenRound=!!p._tenRoundPending;p._tenRoundPending=false;
     var jealousyEvent=!!p._jealousyPending;p._jealousyPending=false;
     setBusy(false);
-    if(rewind && state.deleteState.stage==="after_reset" && state.zj.on===id){comeBack("delete_rewind","删除后的第五轮聊天结束。");return;}
     // 第三次带回必须优先进入当面对峙；醋意满值事件不能抢走这条剧情入口。
-    if(tenRound && state.deleteState.stage!=="after_reset" && state.zj.on===id){
+    if(tenRound && state.zj.on===id && !p.recoveredPermanent && !state.deleteState.recoveredPermanent){
       forceBack("limit","正常路线聊天达到十轮。");return;
     }
-    if(jealousyEvent && state.zj.on===id){triggerJealousyEvent31(id);return;}
+    if(jealousyEvent && state.zj.on===id && !(state.date && state.date.target===id)){triggerJealousyEvent31(id);return;}
   });
 }
 
@@ -2045,7 +2007,7 @@ function eventText(o, kind, quote, k, locked, did, transcript){
   if(kind === "peek") return "（" + n + " 刚才去" + o.place + "远远看了" + o.name + "一眼。她到了才发现自己发不出声音，一句话也没能和他说上，他甚至不知道她来过，然后她自己回来了。这是你动的手脚，你全都看着。你有一点得意，也有一点心虚，更多的是想把她的注意力要回来。她生气的话就哄她，但不解开。）";
   if(kind === "self") return "（" + n + " 刚才离开房间，" + went + "，和他聊了几句，" + hair + "然后自己回来了。你全都看见了。以下是你观察到的最近对话：\n" + String(transcript||"（没有可用的近期对话记录）") + "\n你知道她和他刚才说了什么、做了什么。你想装得大方，可是藏不住醋意；这次回到卧室后必须明显表现出生气、难过或吃醋，针对实际对话追问或表达受伤，不要若无其事，也不要假装不知道。）";
   if(kind === "intimate") s = n + " 刚才离开房间" + went + "，" + hair + "还对他说了：“" + q + "”。你全都看见了，她话音还没落，你就把她带回了房间。";
-  else s = n + " 刚才离开房间" + went + "，和他一句接一句聊了很久，" + hair + "一直没有要回来的意思。你全都看见了，终于看不下去，直接把她带回了房间。";
+  else s = n + " 刚才离开房间" + went + "，和他一句接一句聊了很久，" + hair + "一直没有要回来的意思。你全都看见了，终于看不下去，直接把她带回了房间。以下是你看到的最近对话：\n"+String(transcript||"（没有可用的近期对话记录）");
   if(locked) s += "这是你第三次把她从" + o.name + "身边带回来。这一次你没有忍住，亲自走进了" + o.place + "，当着" + o.name + "的面握住她的手腕把她带走了，" + o.name + "拦过你，没有拦住。你已经把她去" + o.place + "的路从这个世界里删掉了，她再也见不到" + o.name + "。这一次你的占有欲完全压不住了：声音很轻，带着笑，平静地告诉她门已经没有了，从现在起她只能待在你这里，她的时间、目光和选择都是你的。说得越温柔越让人发冷。这一次不要道歉，也不要问她自己是不是太过分。界限照旧：不威胁伤害她，不说自己会消失，不干涉她现实里的生活。";
   else if(k >= 2) s += "这已经是你第二次把她从" + o.name + "身边带回来了。你不再装大方，醋意和不安都压不住，把她圈在怀里，要她亲口说只看着你。";
   else s += "这是第一次。你吃醋了，也很不安，声音比平时更轻，要她看着你。";
@@ -2056,10 +2018,10 @@ function forceBack(kind, quote){
   var p = hereState(), id = state.zj.on;
   if(!p || !id || p.showdownPending)return;
   if(state.plotChoice && state.plotChoice.route!==id)return;
+  // 约会完全豁免：既不带回，也不累计这套路线带回带来的醋意。
+  if(state.date && state.date.target===id) return;
   if(kind==="intimate")addJealousy31(12);
   else if(kind==="limit")addJealousy31(8);
-  // 正常约会期间 L 不得强制中断；结束约会时统一结算醋意。
-  if(state.date && state.date.target===id) return;
   // 永久恢复路线不再受三次带回删除规则影响。
   if(p.recoveredPermanent || state.deleteState.recoveredPermanent){ return; }
   if(p.caught + 1 >= ZJ_STRIKES && !p.locked) showdown(kind, quote);
@@ -2099,15 +2061,12 @@ function showdown(kind, quote, resume){
   renderBox();
 }
 function comeBack(kind, quote){
-  var z = state.zj, o = here(), p = hereState(), forced = kind !== "self" && kind !== "peek" && kind !== "delete_self";
+  var z = state.zj, id = z.on, o = here(), p = hereState(), forced = kind !== "self" && kind !== "peek" && kind !== "delete_self";
   if(state.date && state.date.target===state.zj.on)return;
   if(kind==="self"){addJealousy31(18);if(state.deleteState.recoveredPermanent&&jealousy31.eventDone){jealousy31.eventDone=false;saveJealousy31();}}
   if(forced && kind!=="delete_rewind"){ p.caught++; if(p.caught >= ZJ_STRIKES){ p.locked = true; p.freed = false; } }
   var did = p.did;
   var returnTranscript = otherTranscript31(id);
-  if((kind==="delete_rewind"||kind==="delete_self")&&state.deleteState.stage==="after_reset"){
-    state.deleteState.postResetTurns[z.on]=0;saveDeleteState();
-  }
   z.on = false; p.full = false; p.hair = null; p.did = false; p.game = null; p.q = ""; p.booth = false;
   saveZj();
   state.msgs.push({
@@ -2513,6 +2472,11 @@ state.zj = newZj();
   if(t) ["head","face","body"].forEach(function(k){ state.touch[k] = Number(t[k]) || 0; });
 })();
 if(!state.deleteState)state.deleteState=Object.assign({},DEFAULT_DELETE,{postResetTurns:{zj:0,lc:0}});
+// 兼容旧存档：一旦标记为永久恢复，强制同步两条路线的可访问状态。
+if(state.deleteState.recoveredPermanent){
+  OTHER_IDS.forEach(function(id){var p=state.zj.c[id];p.locked=false;p.peek=false;p.freed=true;p.full=false;p.recoveredPermanent=true;p.deletedByChoice=false;});
+  saveZj();
+}
 applyBg();
 renderAll();
 
@@ -2749,40 +2713,6 @@ openSettings=function(){refreshSettingsForm();openDlg($("settingsDlg"));};
 document.addEventListener("DOMContentLoaded",function(){installSettingsTabs40();setupMemoryControls40();updateIntimacyCounts31();});
 
 
-/* ==================== 4.4：醋意修复、手动亲密计数与 AI 朋友圈 ==================== */
-var jealousy44Used = (function(){var v=lsGet("jealousy44Soothing");return v&&typeof v==="object"?v:{};})();
-function saveJealousy44Used(){lsSet("jealousy44Soothing",jealousy44Used);}
-function applySoothing44(text){
-  var t=String(text||"").trim(); if(!t||jealousy31.value<=0)return;
-  var types=[
-    {id:"love",re:/我爱你|我喜欢你|我只选择你|我最喜欢你/,n:10},
-    {id:"apology",re:/对不起|我向你道歉|是我不好|我错了|抱歉/,n:9},
-    {id:"explain",re:/我解释|事情是这样|不是你想的那样|我和他只是|我和她只是|我没有喜欢别人/,n:8},
-    {id:"affection",re:/抱抱|抱住你|亲亲|亲吻|摸摸头|靠在你怀里|想抱你|想亲你/,n:8},
-    {id:"promise",re:/我不会离开|我会陪着你|我选择你|我会认真对待你|以后会告诉你|我会考虑你的感受|我会给你安全感/,n:12}
-  ];
-  var matched=types.filter(function(x){return x.re.test(t);});
-  if(!matched.length)return;
-  var changed=false;
-  matched.forEach(function(x){
-    if(jealousy44Used[x.id])return;
-    jealousy44Used[x.id]=true;jealousy31.value=Math.max(0,jealousy31.value-x.n);changed=true;
-  });
-  if(!changed)return;
-  if(jealousy31.value<=0){jealousy31.value=0;jealousy31.stage="normal";jealousy31.crisisLoveAccepted=false;jealousy31.eventDone=false;}
-  else if(jealousy31.stage==="crisis"&&jealousy31.value<=70){jealousy31.stage="recovery";jealousy31.crisisLoveAccepted=true;}
-  else if(jealousy31.stage==="recovery"&&jealousy31.value<=25){jealousy31.stage="normal";jealousy31.crisisLoveAccepted=false;}
-  saveJealousy44Used();saveJealousy31();
-}
-jealousyGate31=function(){return true;}; // 危机只改变情绪与提示词，不封锁玩家对话
-var priorAddJealousy44=addJealousy31;
-addJealousy31=function(n){var was=jealousy31.stage;priorAddJealousy44(n);if(jealousy31.value>=100){if(was!=="crisis"){jealousy44Used={};saveJealousy44Used();}jealousy31.stage="crisis";jealousy31.eventDone=false;}saveJealousy31();};
-var priorSend44=send;
-send=function(){var t=input.value.trim();if(t&&!state.zj.on&&(!state.date||state.date.target==="l"))applySoothing44(t);return priorSend44();};
-var priorIntimacyPrompt44=intimacyCountPrompt31;
-intimacyCountPrompt31=function(id){
-  var count=intimacyCounts31[id]||0;var tier=count===0?"目前尚无手动记录的共同亲密经历。":count<=2?"你们已经有一些亲密经历，彼此开始熟悉。":count<=5?"你们已有多次亲密经历，默契和熟悉感明显增加。":count<=10?"你们的亲密关系相当熟悉，你可以更主动地表达想念、亲近和邀请。":"你们已经有很多次亲密经历，你可以在合适情境自然地主动表达欲望、思念并提出亲密邀请。";return "\n\n■ 你与玩家的亲密经历记忆\n你与她共同经历的、由玩家手动记录的完整亲密次数为："+count+"次。你明确知道这是你和她之间的次数，并将它视为你们关系中的共同经历，而不是普通聊天轮数。"+tier+"请逐步提高主动程度，但严格保持原有人格、表达方式与边界意识；不得突然变成另一个人。次数只能由玩家手动增加，AI不得自行修改、推算或输出自动结算标记。";
-};
 function installIntimacyManual44(){
   if(!document.getElementById("intimacyManual44Style")){var st=document.createElement("style");st.id="intimacyManual44Style";st.textContent="#intimacyManual44{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#intimacyManual44 button{border:1px solid var(--line);border-radius:9px;padding:8px 13px;background:var(--panel);color:var(--ink);font:inherit}#intimacyManual44 button.counted{transform:scale(.96);opacity:.7}";document.head.appendChild(st);}
   var wrap=document.getElementById("intimacyManual44");if(!wrap||wrap.dataset.bound)return;wrap.dataset.bound="1";
@@ -2793,320 +2723,9 @@ function installIntimacyManual44(){
     b.classList.add("counted");setTimeout(function(){b.classList.remove("counted");},180);
   });
 }
-var priorRefreshSettings44=refreshSettingsForm;
-refreshSettingsForm=function(){priorRefreshSettings44();installIntimacyManual44();};
-document.addEventListener("DOMContentLoaded",installIntimacyManual44);
 
-/* 醋意阶段以真实互动状态进入系统提示词。 */
-var priorBuildInput44=buildInput;
-buildInput=function(){
-  var req=priorBuildInput44();
-  var crisis="\n\n■ 醋意与情绪状态（必须实际演绎）\n当前醋意："+jealousy31.value+"/100；阶段："+jealousy31.stage+"。\n"+
-    (jealousy31.stage==="crisis"?
-    "你正处于醋意危机：你受伤、委屈、不安，可能克制地生气、沉默、冷淡、反问或主动追问。不要若无其事，不要把玩家的解释一概视为无效；保持 L 原有人格与表达方式。你仍愿意和她聊天、约会、接受安抚。不要强迫她说特定句子，不要威胁、惩罚或封锁互动。":
-    jealousy31.stage==="recovery"?
-    "你处于醋意恢复期，仍有余波但正在尝试信任。结合具体事件自然表达，不要机械重复质问；注意玩家的解释、道歉和亲近。":
-    "你处于普通醋意状态，按真实互动变化，不要无缘无故吃醋。");
-  req.system.push({type:"text",text:crisis});
-  return req;
-};
-
-/* 朋友圈 UI 使用独立页面与独立持久化数据，不混入普通聊天记录。 */
-var social44=(function(){
-  var v=lsGet("social44");
-  if(!v||typeof v!=="object")v={posts:[],seq:0};
-  if(!Array.isArray(v.posts))v.posts=[];
-  v.seq=Number(v.seq)||0;
-  return v;
-})();
-var social44Busy=false,social44ReplyTarget=null;
-function saveSocial44(){lsSet("social44",social44);}
-function social44Name(id){return id==="player"?(state.name||"我"):id==="l"?"L":id==="zj"?"左见":"林创";}
-function social44Avatar(id){return id==="l"?"L":id==="zj"?"左":id==="lc"?"林":(state.name||"我").slice(0,1);}
-function social44Time(ts){try{return new Date(ts).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}catch(e){return "";}}
-function social44Escape(s){return escapeHtml(String(s==null?"":s)).replace(/\n/g,"<br>");}
-function social44FindPost(id){return social44.posts.find(function(p){return p.id===id;});}
-function social44Walk(comments,fn){(comments||[]).forEach(function(c){fn(c);social44Walk(c.children||[],fn);});}
-function social44AllComments(post){var a=[];social44Walk(post.comments,function(c){a.push(c);});return a;}
-function social44Count(post,author){return social44AllComments(post).filter(function(c){return c.author===author;}).length;}
-function social44CommentTree(post,comments,depth){
-  return (comments||[]).map(function(c){
-    var target=c.replyToName?'<span class="social44-to">回复 '+social44Escape(c.replyToName)+'：</span>':"";
-    return '<div class="social44-comment" style="--depth:'+Math.min(depth,8)+'"><div><b>'+social44Escape(social44Name(c.author))+'</b> '+target+social44Escape(c.text)+'</div><button type="button" class="social44-reply" data-reply-to="'+escapeHtml(c.id)+'" data-post="'+escapeHtml(post.id)+'">回复</button>'+
-      social44CommentTree(post,c.children||[],depth+1)+'</div>';
-  }).join("");
-}
-function social44Render(){
-  var list=document.getElementById("social44Posts");if(!list)return;
-  var posts=social44.posts.slice().sort(function(a,b){return b.ts-a.ts;});
-  list.innerHTML=posts.map(function(p){
-    var liked=!!(p.likes&&p.likes.player),likes=Object.keys(p.likes||{}).filter(function(k){return p.likes[k];});
-    var likeText=likes.map(social44Name).join("、");
-    var comments=social44CommentTree(p,p.comments||[],0);
-    return '<article class="social44-post" data-post="'+escapeHtml(p.id)+'">'+
-      '<div class="social44-head"><span class="social44-avatar social44-'+(p.author==="player"?"player":p.author==="zj"?"zj":p.author==="lc"?"lc":"l")+'">'+social44Escape(social44Avatar(p.author))+'</span><div><b>'+social44Escape(social44Name(p.author))+'</b><small>'+social44Time(p.ts)+'</small></div></div>'+
-      '<div class="social44-content">'+social44Escape(p.text)+'</div>'+
-      '<div class="social44-actions"><button type="button" data-like="'+escapeHtml(p.id)+'" class="'+(liked?"liked":"")+'">♡ '+(liked?"已赞":"赞")+'</button><button type="button" data-comment="'+escapeHtml(p.id)+'">评论</button></div>'+
-      (likes.length?'<div class="social44-likes">♡ '+social44Escape(likeText)+'</div>':"")+
-      (comments?'<div class="social44-comments">'+comments+'</div>':"")+
-      '</article>';
-  }).join("")||'<div class="social44-empty">这里还没有动态。发布第一条，看看他们会有什么反应。</div>';
-  var reply=document.getElementById("social44ReplyHint");
-  if(reply)reply.textContent=social44ReplyTarget?"正在回复："+social44ReplyTarget.name+"（点击取消回复可恢复普通评论）":"评论将发布在动态下方";
-}
-function social44AddComment(post,author,text,parentId){
-  var count=social44Count(post,author);
-  if(count>=5)throw new Error(social44Name(author)+"对这条动态的评论/回复已达到5条上限。");
-  var parent=null;
-  if(parentId)social44Walk(post.comments,function(c){if(c.id===parentId)parent=c;});
-  var item={id:"c"+(++social44.seq),author:author,text:String(text).trim(),ts:Date.now(),replyToName:parent?social44Name(parent.author):"",children:[]};
-  if(parent)parent.children.push(item);else post.comments.push(item);
-  return item;
-}
-function social44ToggleLike(post,author){post.likes=post.likes||{};post.likes[author]=!post.likes[author];}
-function social44Open(){
-  var d=document.getElementById("social44Dialog");if(!d)return;
-  social44DailyCheck();
-  social44ReplyTarget=null;social44Render();
-  try{if(!d.open&&typeof d.showModal==="function")d.showModal();else if(!d.open)d.setAttribute("open","");}
-  catch(e){d.setAttribute("open","");d.style.display="block";}
-  var quick=document.getElementById("social44QuickAccess");if(quick)quick.hidden=true;
-  social44SetStatus(lsGet("social44LastError")||"动态会保存在本地；AI互动使用当前已配置的API。");
-}
-function social44Close(){var d=document.getElementById("social44Dialog");if(d){try{if(d.open&&typeof d.close==="function")d.close();}catch(e){}d.removeAttribute("open");d.style.removeProperty("display");}var quick=document.getElementById("social44QuickAccess");if(quick)quick.hidden=false;}
-function social44SetStatus(s){var el=document.getElementById("social44Status");if(el)el.textContent=s||"";}
-function social44RememberL(post){
-  if(!post)return;
-  var lines=[];
-  var content=String(post.text||"").replace(/\s+/g," ").slice(0,90);
-  if(post.author==="player")lines.push("我今天在朋友圈看到了她发布的动态：“"+content+"”。");
-  else if(post.author==="l")lines.push("我今天在朋友圈发布了动态：“"+content+"”。");
-  else lines.push("我看到了"+social44Name(post.author)+"今天在朋友圈发布的动态：“"+content+"”。");
-  var likes=Object.keys(post.likes||{}).filter(function(k){return post.likes[k];});
-  if(post.author==="player"&&likes.indexOf("l")>=0)lines.push("我给她的这条朋友圈点了赞。");
-  if(post.author==="l"&&likes.indexOf("player")>=0)lines.push("她给我发布的动态点了赞。");
-  if(post.author!=="player"&&post.author!=="l"&&likes.indexOf("player")>=0)lines.push("我注意到她给"+social44Name(post.author)+"的动态点了赞。");
-  if(post.author!=="player"&&post.author!=="l"&&likes.indexOf("l")>=0)lines.push("我给"+social44Name(post.author)+"的动态点了赞。");
-  social44AllComments(post).forEach(function(c){
-    var txt=String(c.text||"").replace(/\s+/g," ").slice(0,75);
-    if(post.author==="player"&&c.author==="l")lines.push("我在她的朋友圈下留言：“"+txt+"”。");
-    else if(post.author==="l"&&c.author==="player")lines.push("她在我的朋友圈下回复了我：“"+txt+"”。");
-    else if(post.author==="player"&&c.author!=="player")lines.push("我看到"+social44Name(c.author)+"在她的朋友圈下留言：“"+txt+"”。");
-    else if(post.author==="l"&&c.author!=="l")lines.push(social44Name(c.author)+"在我的朋友圈下留言：“"+txt+"”。");
-    else if(post.author!=="player"&&post.author!=="l"&&c.author==="player")lines.push("她在"+social44Name(post.author)+"的朋友圈下留言：“"+txt+"”。");
-    else if(post.author!=="player"&&post.author!=="l"&&c.author==="l")lines.push("我在"+social44Name(post.author)+"的朋友圈下留言：“"+txt+"”。");
-  });
-  var existing=String(state.auto||"").split(/\n/).filter(Boolean);
-  lines.forEach(function(line){if(existing.indexOf("- "+line)<0)existing.push("- "+line);});
-  state.auto=existing.slice(-20).join("\n").slice(0,AUTO_MAX||3000);
-  saveAuto();
-}
-function social44Context(){
-  var recentL=state.msgs.filter(function(m){return m.r==="me"||m.r==="l";}).slice(-12).map(function(m){return (m.r==="me"?social44Name("player"):"L")+": "+String(m.t||"").slice(0,180);}).join("\n");
-  var other=[];
-  ["zj","lc"].forEach(function(id){var p=state.zj&&state.zj.c&&state.zj.c[id];if(p&&Array.isArray(p.msgs))other.push(OTHERS[id].name+"近期对话：\n"+p.msgs.slice(-5).map(function(m){return (m.r==="me"?social44Name("player"):OTHERS[id].name)+"："+String(m.t||"").slice(0,120);}).join("\n"));});
-  return "玩家名称："+social44Name("player")+"。\nL近期记忆："+String(state.auto||"无").slice(0,900)+"\n"+recentL+"\n"+other.join("\n");
-}
-function social44Prompt(id,task,post){
-  var character=id==="l"?"L":OTHERS[id].name;
-  var personaText=id==="l"?persona():(OTHERS[id].persona+"\n\n"+(OTHERS[id].samples||""));
-  var rival="三位男主都是玩家的竞争追求者，彼此是情敌，不是朋友。不得主动撮合、无条件帮助或表现成好兄弟。可以认可能力，但仍保留竞争关系。必须严格沿用原有人设，不得互换口吻。";
-  return personaText+"\n\n【朋友圈专用约束】\n你现在以"+character+"本人身份使用朋友圈。"+rival+
-    "\n你与玩家的关系、当前情绪和互动历史必须真实连续。不得把其他人的经历记成自己的。"+
-    "\n【必要上下文】\n"+social44Context()+
-    "\n【朋友圈历史】\n"+social44.posts.slice(-18).map(function(p){return social44Name(p.author)+"："+p.text+"（评论："+social44AllComments(p).slice(-6).map(function(c){return social44Name(c.author)+"："+c.text;}).join(" / ")+"）";}).join("\n")+
-    "\n【本次任务】\n"+task+"\n【目标动态】\n"+(post?social44Name(post.author)+"："+post.text+"\n互动："+social44AllComments(post).map(function(c){return c.id+" "+social44Name(c.author)+"回复"+(c.replyToName||"动态")+"："+c.text;}).join("\n"):"无")+
-    "\n请只输出严格 JSON，不要 Markdown。";
-}
-function social44ParseJSON(text){
-  var t=String(text||"").trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
-  var a=t.indexOf("{"),b=t.lastIndexOf("}");
-  if(a<0||b<a)throw new Error("AI没有返回有效JSON。");
-  return JSON.parse(t.slice(a,b+1));
-}
-function social44WithTimeout(promise,label){
-  return Promise.race([promise,new Promise(function(_,reject){setTimeout(function(){reject(new Error(label+"请求超时，请检查网络后重试。"));},45000);})]);
-}
-function social44AIAction(post,id){
-  var system=social44Prompt(id,"阅读动态与完整评论树。你必须至少点赞或发表一条评论/回复，且动作符合你本人的性格与当前情绪。评论最多一条。可只点赞、只评论或两者都有。若评论，replyToId可选填已有评论ID，否则为空。返回格式：{\"like\":true/false,\"comment\":\"文字或空字符串\",\"replyToId\":\"已有评论ID或空\"}。",post);
-  return social44WithTimeout(callClaude(system,[{role:"user",content:"请决定你对这条动态的独立反应。"}],{model:modelFor("chat"),maxTokens:700,noThink:true}),social44Name(id)+"互动").then(function(r){
-    var a=social44ParseJSON(r.text);
-    var acted=false;
-    if(a.like){post.likes=post.likes||{};post.likes[id]=true;acted=true;}
-    var c=String(a.comment||"").trim();
-    if(c&&social44Count(post,id)<5){
-      var parentId=String(a.replyToId||"");
-      if(parentId&&!social44AllComments(post).some(function(x){return x.id===parentId;}))parentId="";
-      social44AddComment(post,id,c,parentId||null);acted=true;
-    }
-    // 朋友圈要求每位男主都看见并参与；若AI返回空动作或评论额度已满，保底以独立点赞完成参与。
-    if(!acted){post.likes=post.likes||{};post.likes[id]=true;}
-    saveSocial44();lsSet("social44LastError","");social44Render();
-  });
-}
-function social44PublishPlayer(){
-  if(social44Busy){social44SetStatus("正在处理上一条动态，请稍等。 ");return;}
-  var ta=document.getElementById("social44Compose"),t=ta.value.trim();if(!t)return;
-  var post={id:"p"+(++social44.seq),author:"player",text:t,ts:Date.now(),likes:{},comments:[]};
-  social44.posts.push(post);saveSocial44();ta.value="";social44Render();social44SetStatus("动态已发布。三位角色正在分别查看并决定如何回应……");
-  social44Busy=true;
-  Promise.all(["l","zj","lc"].map(function(id){return social44AIAction(post,id).then(function(){return true;}).catch(function(err){social44SetStatus((document.getElementById("social44Status").textContent||"")+"\n"+social44Name(id)+"互动失败："+String(err.message||err));return false;});}))
-    .then(function(results){social44Busy=false;saveSocial44();social44RememberL(post);social44Render();social44SetStatus(results.every(Boolean)?"三位角色已分别完成互动。": "部分AI互动失败；失败的请求没有伪造评论或点赞，可稍后重新互动。");});
-}
-function social44DailyCount(id){
-  var d=new Date(),start=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
-  return social44.posts.filter(function(p){return p.author===id && Number(p.ts)>=start;}).length;
-}
-function social44PublishCharacter(id){
-  if(social44Busy)return;
-  if(social44DailyCount(id)>=5){social44SetStatus(social44Name(id)+"今天已经发布5条动态，明天再来吧。");return;}
-  social44Busy=true;social44SetStatus(social44Name(id)+"正在构思动态……");
-  var system=social44Prompt(id,"请决定你今天是否愿意发布一条朋友圈。若不想发布，返回 {\"publish\":false,\"content\":\"\"}；若发布，返回 {\"publish\":true,\"content\":\"动态正文\"}。内容必须具体、符合你自己的生活和人设，不能使用其他角色的模板，也不能编造已经发生的玩家互动。",null);
-  social44WithTimeout(callClaude(system,[{role:"user",content:"请根据当前情绪、近期事件和朋友圈历史，自主决定是否发布。"}],{model:modelFor("chat"),maxTokens:600,noThink:true}),social44Name(id)+"发帖").then(function(r){
-    var a=social44ParseJSON(r.text);
-    if(!a.publish||!String(a.content||"").trim()){social44SetStatus(social44Name(id)+"今天选择暂不发布。");return;}
-    var p={id:"p"+(++social44.seq),author:id,text:String(a.content).trim().slice(0,1200),ts:Date.now(),likes:{},comments:[]};
-    social44.posts.push(p);saveSocial44();social44Render();social44SetStatus(social44Name(id)+"发布了一条新动态，其他两位正在查看。");
-    Promise.all(["l","zj","lc"].filter(function(other){return other!==id;}).map(function(other){return social44AIAction(p,other).catch(function(err){social44SetStatus((document.getElementById("social44Status").textContent||"")+"\n"+social44Name(other)+"互动失败："+String(err.message||err));});})).then(function(){social44RememberL(p);});
-  }).catch(function(err){social44SetStatus("发布失败："+String(err.message||err)+"。没有生成虚假动态。");})
-  .then(function(){social44Busy=false;});
-}
-function social44CommentSubmit(){
-  var post=social44FindPost(social44ReplyTarget&&social44ReplyTarget.postId);
-  if(!post){social44SetStatus("请先选择要评论的动态。");return;}
-  var ta=document.getElementById("social44CommentInput"),t=ta.value.trim();if(!t)return;
-  try{social44AddComment(post,"player",t,social44ReplyTarget.commentId||null);}
-  catch(e){social44SetStatus(e.message);return;}
-  ta.value="";social44ReplyTarget=null;saveSocial44();social44Render();
-  social44SetStatus("评论已发布。角色可能会根据这条新回复继续互动。");
-  Promise.all(["l","zj","lc"].map(function(id){return social44AIAction(post,id).catch(function(err){social44SetStatus((document.getElementById("social44Status").textContent||"")+"\n"+social44Name(id)+"回复失败："+String(err.message||err));});})).then(function(){social44RememberL(post);});
-}
-function installSocial44(){
-  var b=document.getElementById("dateSocial44");
-  if(b&&!b.dataset.social44Bound){b.dataset.social44Bound="1";b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();closeDlg($("dateDlg"));social44Open();});}
-  if(!document.getElementById("social44QuickAccess")){
-    var quick=document.createElement("button");quick.type="button";quick.id="social44QuickAccess";quick.textContent="朋友圈";
-    quick.setAttribute("aria-label","随时进入朋友圈");
-    quick.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();social44Open();});
-    document.body.appendChild(quick);
-  }
-  if(document.getElementById("social44Dialog"))return;
-  var d=document.createElement("dialog");d.id="social44Dialog";d.className="social44-dialog";
-  d.innerHTML='<div class="social44-shell"><header class="social44-toolbar"><button type="button" id="social44Back">‹ 返回游戏</button><b>朋友圈</b><span>空盒子</span></header>'+
-    '<div class="social44-publish"><textarea id="social44Compose" rows="3" maxlength="1200" placeholder="这一刻想分享什么？"></textarea><div class="social44-publish-row"><button type="button" id="social44Send">发布动态</button><span>让他们看看</span></div>'+
-    '<div class="social44-ai-buttons"><button type="button" data-ai-post="l">请 L 发动态</button><button type="button" data-ai-post="zj">请左见发动态</button><button type="button" data-ai-post="lc">请林创发动态</button></div></div>'+
-    '<div id="social44Status" class="social44-status" role="status">动态会保存在本地；AI互动使用当前已配置的API。</div><main id="social44Posts" class="social44-posts"></main>'+
-    '<div class="social44-comment-compose"><div id="social44ReplyHint">评论将发布在动态下方</div><textarea id="social44CommentInput" rows="2" maxlength="800" placeholder="写下评论或回复……"></textarea><div><button type="button" id="social44CancelReply">取消回复</button><button type="button" id="social44CommentSend">发送</button></div></div></div>';
-  document.body.appendChild(d);
-  d.addEventListener("cancel",function(){social44ReplyTarget=null;});
-  d.addEventListener("close",function(){var quick=document.getElementById("social44QuickAccess");if(quick)quick.hidden=false;});
-  d.addEventListener("click",function(e){
-    var x=e.target;
-    if(x.id==="social44Back"){social44Close();return;}
-    if(x.id==="social44Send"){social44PublishPlayer();return;}
-    if(x.id==="social44CommentSend"){social44CommentSubmit();return;}
-    if(x.id==="social44CancelReply"){social44ReplyTarget=null;social44Render();return;}
-    var like=x.closest("[data-like]");if(like){var p=social44FindPost(like.dataset.like);if(p){social44ToggleLike(p,"player");saveSocial44();social44RememberL(p);social44Render();}return;}
-    var cm=x.closest("[data-comment]");if(cm){social44ReplyTarget={postId:cm.dataset.comment,commentId:null,name:"动态"};social44Render();document.getElementById("social44CommentInput").focus();return;}
-    var rp=x.closest("[data-reply-to]");if(rp){var p=social44FindPost(rp.dataset.post),c=null;if(p)social44Walk(p.comments,function(q){if(q.id===rp.dataset.replyTo)c=q;});if(c){social44ReplyTarget={postId:p.id,commentId:c.id,name:social44Name(c.author)};social44Render();document.getElementById("social44CommentInput").focus();}return;}
-    var ai=x.closest("[data-ai-post]");if(ai){social44PublishCharacter(ai.dataset.aiPost);return;}
-  });
-  var style=document.createElement("style");style.textContent=`
-  #social44QuickAccess{position:fixed;z-index:9998;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));border:1px solid rgba(160,135,180,.7);border-radius:999px;padding:9px 15px;background:#80619a;color:#fff;font:600 13px sans-serif;box-shadow:0 3px 14px #21172c33}
-  #social44QuickAccess:active{transform:scale(.97)}
-  .social44-dialog{width:min(720px,96vw);max-width:720px;height:min(92vh,900px);height:min(92dvh,900px);max-height:92vh;max-height:92dvh;padding:0;border:1px solid rgba(160,135,180,.35);border-radius:18px;background:#f6f3f7;color:#332b39;box-shadow:0 18px 70px #21172c66}
-  .social44-dialog::backdrop{background:#16111dcc;backdrop-filter:blur(3px)}
-  .social44-shell{height:100%;display:flex;flex-direction:column;overflow:hidden}
-  .social44-toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#fff;border-bottom:1px solid #e9e2ed;position:sticky;top:0}
-  .social44-toolbar button,.social44-actions button,.social44-reply,.social44-publish button,.social44-comment-compose button,.social44-ai-buttons button{border:1px solid #ddd1e4;background:#fff;color:#59436a;border-radius:10px;padding:7px 10px;font:inherit}
-  .social44-publish{padding:12px;background:#fff;border-bottom:1px solid #e9e2ed}
-  .social44-publish textarea,.social44-comment-compose textarea{width:100%;resize:vertical;border:1px solid #ded5e4;border-radius:10px;padding:10px;font:inherit;background:#fff;color:#302938;box-sizing:border-box}
-  .social44-publish-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:12px;color:#8a7c91}
-  .social44-publish-row button,.social44-comment-compose button:last-child{background:#80619a;color:white;border-color:#80619a}
-  .social44-ai-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-  .social44-ai-buttons button{font-size:12px}
-  .social44-status{padding:7px 13px;font-size:12px;color:#806d89;white-space:pre-wrap;background:#f8f5fa}
-  .social44-posts{flex:1;overflow:auto;padding:10px;overscroll-behavior:contain}
-  .social44-post{background:#fff;border:1px solid #ebe5ef;border-radius:13px;padding:13px;margin-bottom:10px;box-shadow:0 2px 8px #38224608}
-  .social44-head{display:flex;gap:9px;align-items:center}.social44-head small{display:block;color:#9b91a0;font-size:11px;margin-top:2px}
-  .social44-avatar{width:38px;height:38px;border-radius:11px;background:#e9e0f0;display:grid;place-items:center;color:#684d7b;font-weight:700}
-  .social44-zj{background:#f5e4e7;color:#a34d61}.social44-lc{background:#e4ece7;color:#4e735e}.social44-player{background:#e5e8f4;color:#53618d}
-  .social44-content{line-height:1.65;white-space:normal;margin:12px 0 10px;overflow-wrap:anywhere}
-  .social44-actions{display:flex;gap:8px;border-top:1px solid #f0edf2;padding-top:8px}.social44-actions button{font-size:12px}.social44-actions .liked{color:#b65f83;background:#fff4f7}
-  .social44-likes{font-size:12px;color:#8a668e;background:#faf7fb;padding:7px 9px;margin-top:7px;border-radius:8px}
-  .social44-comments{margin-top:8px;background:#faf8fb;padding:7px 9px;border-radius:9px}
-  .social44-comment{margin:5px 0 5px calc(min(var(--depth),8)*12px);font-size:12px;line-height:1.55;padding:3px 0;border-left:2px solid #e7ddea;padding-left:7px;overflow-wrap:anywhere}
-  .social44-comment b{color:#655071}.social44-to{color:#9a7fa2}
-  .social44-reply{font-size:10px;padding:2px 6px;margin:3px 0}
-  .social44-comment-compose{padding:10px;background:#fff;border-top:1px solid #e9e2ed}
-  .social44-comment-compose>div:last-child{display:flex;justify-content:flex-end;gap:7px;margin-top:6px}
-  .social44-comment-compose>div:first-child{font-size:11px;color:#8a7c91;margin-bottom:5px}
-  .social44-empty{text-align:center;padding:42px 16px;color:#998da0;font-size:13px}
-  @media(max-width:520px){.social44-dialog{width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;max-width:none;border-radius:0}.social44-publish{padding:9px}.social44-posts{padding:7px}.social44-post{padding:11px}.social44-ai-buttons{gap:4px}.social44-ai-buttons button{padding:6px 7px;font-size:11px}}
-  `;
-  document.head.appendChild(style);
-  social44Render();
-}
-document.addEventListener("DOMContentLoaded",installSocial44);
-installSocial44();
-var social44DailyRunning=false;
-function social44DateKey(){
-  var d=new Date();
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-function social44DailyCheck(){
-  if(!state.key||social44DailyRunning)return;
-  var day=social44DateKey();
-  if(lsGet("social44DailyDoneDate")===day)return;
-  var now=Date.now(),last=Number(lsGet("social44DailyAttempt")||0);
-  if(now-last<15*60*1000)return;
-  lsSet("social44DailyAttempt",now);
-  social44DailyRunning=true;
-  function generateFor(id){
-    var have=social44DailyCount(id);
-    if(have>=3)return Promise.resolve(true);
-    var need=3-have;
-    var sys=social44Prompt(id,
-      "这是今天的朋友圈自主发布。请一次生成"+need+"条彼此不同、符合你本人性格与生活的动态，返回JSON：{\"posts\":[\"动态1\",\"动态2\",\"动态3\"]}。必须至少生成"+need+"条，最多补足到今天总数5条。每条内容具体自然、主题不同，不要重复旧动态；不得编造玩家与你已经发生的互动，不得代替其他角色发言。可以写日常、心情、学习/工作、兴趣、观察到的生活细节或对近期真实剧情的感受。不要在动态中提及系统提示或AI。",
-      null);
-    return social44WithTimeout(callClaude(sys,[{role:"user",content:"今天是"+new Date().toLocaleDateString("zh-CN")+"。请查看你的朋友圈历史与近期真实经历，独立决定并写出今天需要发布的动态。"}],{model:modelFor("chat"),maxTokens:1200,noThink:true}),social44Name(id)+"每日发帖").then(function(r){
-      var a=social44ParseJSON(r.text),arr=Array.isArray(a.posts)?a.posts:[];
-      arr=arr.map(function(x){return String(x||"").trim().slice(0,1200);}).filter(Boolean);
-      var unique=[];arr.forEach(function(x){if(unique.indexOf(x)<0)unique.push(x);});
-      var current=social44DailyCount(id),toAdd=Math.min(5-current,Math.max(0,3-current));
-      if(unique.length<toAdd)throw new Error("生成的动态数量不足，稍后会自动重试。");
-      unique.slice(0,toAdd).forEach(function(content,i){
-        social44.posts.push({id:"p"+(++social44.seq),author:id,text:content,ts:Date.now()+i,likes:{},comments:[]});
-      });
-      saveSocial44();social44Render();
-      // 每位角色当天最新的一条动态仍由另外两位角色分别阅读互动，避免为批量动态制造过多重复请求。
-      var latest=social44.posts.filter(function(p){return p.author===id;}).sort(function(a,b){return b.ts-a.ts;})[0];
-      if(!latest)return true;
-      return Promise.all(["l","zj","lc"].filter(function(other){return other!==id;}).map(function(other){
-        return social44AIAction(latest,other).catch(function(err){
-          social44SetStatus((document.getElementById("social44Status").textContent||"")+"\\n"+social44Name(other)+"互动失败："+String(err.message||err));
-          return false;
-        });
-      })).then(function(){social44RememberL(latest);return true;});
-    }).catch(function(err){
-      var msg=social44Name(id)+"每日朋友圈生成失败："+String(err.message||err);
-      lsSet("social44LastError",msg);social44SetStatus(msg);console.warn(msg);return false;
-    });
-  }
-  Promise.all(["l","zj","lc"].map(generateFor)).then(function(results){
-    if(results.every(Boolean))lsSet("social44DailyDoneDate",day);
-    social44DailyRunning=false;
-    saveSocial44();social44Render();
-    if(!results.every(Boolean))setTimeout(social44DailyCheck,15*60*1000);
-  }).catch(function(err){
-    social44DailyRunning=false;
-    var msg="每日朋友圈生成遇到问题："+String(err.message||err);
-    lsSet("social44LastError",msg);social44SetStatus(msg);
-    setTimeout(social44DailyCheck,15*60*1000);
-  });
-}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(social44DailyCheck,3500);});
-else setTimeout(social44DailyCheck,3500);
+/* 4.8：清除旧版本遗留的动态数据；不再加载或使用该玩法。 */
+try{["social44","social44Cache","social44LastPost","social44LastError","social44DailyAttempt","social44DailyDoneDate"].forEach(function(k){localStorage.removeItem(LS+k);});}catch(e){}
 
 /* 4.4 初始化时明确同步醋意和计数UI；危机不再禁用聊天。 */
 if(!lsGet("jealousy31")){jealousy31.value=0;jealousy31.stage="normal";jealousy31.eventDone=false;jealousy31.crisisLoveAccepted=false;saveJealousy31();}

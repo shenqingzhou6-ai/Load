@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "空盒子4.5",
-  "short_name": "空盒子4.5",
-  "description": "空盒子4.5 · 系统修复与AI朋友圈升级版",
+  "name": "空盒子4.8",
+  "short_name": "空盒子4.8",
+  "description": "空盒子4.8 · 路线对峙与删除事件修复版",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
