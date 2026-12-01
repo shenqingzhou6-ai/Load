@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "空盒子4.5",
+  "short_name": "空盒子4.5",
+  "description": "空盒子4.5 · 系统修复与AI朋友圈升级版",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef3f1",
+  "theme_color": "#eef3f1",
+  "icons": [
+    {
+      "src": "img/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
