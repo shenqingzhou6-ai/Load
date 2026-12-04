@@ -181,7 +181,7 @@ dialog::backdrop{background:rgba(10,12,20,.5)}
 .msg{max-width:88%}
 .msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.l{align-self:flex-start}
-.msg.l p.act{color:var(--muted);font-size:14.5px;font-style:italic;margin:6px 0}
+.msg.l p.act{color:#6687e8;font-size:14.5px;font-style:italic;margin:6px 0;transform:skewX(-3deg)}
 .msg.me{
   align-self:flex-end;background:var(--surface);border:1px solid var(--line);
   border-radius:14px 14px 4px 14px;padding:8px 14px;
@@ -928,7 +928,8 @@ function dateGroupText31(limit){
   if(limit)messages=messages.slice(-limit);
   return messages.map(function(m){
     var name=m.speaker==="me"?who():m.speaker==="l"?"L":(OTHERS[m.speaker]?OTHERS[m.speaker].name:"旁白");
-    return name+"："+String(m.text||"").replace(/\s+/g," ").slice(0,260);
+    var addressed=m.speaker==="me"&&m.addressedTo?"（主要回应："+(m.addressedTo==="all"?"所有人":m.addressedTo==="l"?"L":OTHERS[m.addressedTo].name)+"）":"";
+    return name+addressed+"："+String(m.text||"").replace(/\s+/g," ").slice(0,260);
   }).join("\n");
 }
 function startGroupDate31(targets){
@@ -969,26 +970,56 @@ function nextDateSpeaker31(exclude){
   if(!d.turnOrder.length)d.turnOrder=shuffleDateOrder31(d.participants||[]);
   d.turn=(Number(d.turn)||0)+1;return id;
 }
-function appendDateGroup31(speaker,text,expr){
+function appendDateGroup31(speaker,text,expr,addressedTo){
   if(!state.date)return;
-  state.date.groupMsgs.push({speaker:speaker,text:String(text||""),expr:expr||"",ts:Date.now()});
+  state.date.groupMsgs.push({speaker:speaker,text:String(text||""),expr:expr||"",addressedTo:addressedTo||"",ts:Date.now()});
   state.date.groupMsgs=state.date.groupMsgs.slice(-60);
   saveDateState31();
 }
+function inferGroupAddress31(text){
+  text=String(text||"");
+  if(/左见/.test(text))return "zj";
+  if(/林创/.test(text))return "lc";
+  if(/(?:^|[，。！？\s])L(?:先生)?(?:[，。！？\s]|$)|管理员/.test(text))return "l";
+  if(/大家|你们|所有人|都听着/.test(text))return "all";
+  var d=state.date, msgs=d&&Array.isArray(d.groupMsgs)?d.groupMsgs:[];
+  for(var i=msgs.length-1;i>=0;i--){if(msgs[i].speaker&&msgs[i].speaker!=="me")return msgs[i].speaker;}
+  return "";
+}
+function limitGroupReply31(body,maxLines){
+  var parts=linesOf(body),out=[],spoken=0;
+  for(var i=0;i<parts.length;i++){
+    var part=parts[i];
+    if(!part.act){if(spoken>= (maxLines||3))continue;spoken++;}
+    out.push(part.act?"*"+part.t+"*":part.t);
+  }
+  return out.join("\n").trim();
+}
+function waitForGroupRead31(){
+  return new Promise(function(resolve){
+    if(!cur||!cur.beats||!cur.beats.length){resolve();return;}
+    cur.streaming=false;
+    cur.onEnd=resolve;
+    var total=cur.beats.length-1;
+    if(cur.i>total)cur.i=total;
+  });
+}
 function talkGroupDate31(text){
   if(!state.date||!Array.isArray(state.date.participants)||state.date.participants.length<2)return false;
-  var d=state.date,ids=d.participants.slice(),ts=Date.now();
-  appendDateGroup31("me",text);
+  var d=state.date,ids=d.participants.slice(),ts=Date.now(),addressedTo=inferGroupAddress31(text);
+  appendDateGroup31("me",text,"",addressedTo);
   if(ids.indexOf("l")<0&&/我爱你|我喜欢你|我只喜欢你|我想和你在一起/.test(text))addJealousy31(22);
   if(ids.indexOf("l")>=0){state.msgs.push({r:"me",t:text,s:DATE_SCENES[d.scene].name,ts:ts});saveChat();}
-  ids.forEach(function(id){if(id!=="l"){state.zj.c[id].msgs.push({r:"me",t:text,ts:ts});state.zj.c[id].msgs=state.zj.c[id].msgs.slice(-40);}});
-  saveZj();
-  input.value="";autosize();clearPending();
-  var first=nextDateSpeaker31(null),second=ids.length>1?nextDateSpeaker31(first):null;
-  cur={who:"me",beats:[[{t:text}]],i:0,streaming:true};renderBox();setBusy(true);waitFor(first);
-  runDateSpeaker31(first,text).then(function(){
-    if(second)return runDateSpeaker31(second,null);
-  }).catch(function(err){showNote(explain(err));if(err&&(err.status===401||err.status===403)){state.key="";openIntro();}}).then(function(){
+  // 多人约会的玩家发言只写入共同现场记录，不伪装成分别对每个人说的话。
+  // 各角色会通过共同现场记录听见彼此，约会结束后再归档到各自的群体记忆。
+  saveZj();input.value="";autosize();clearPending();
+  var speakerOrder=shuffleDateOrder31(ids);
+  cur={who:"me",beats:[[{t:text}]],i:0,streaming:true};renderBox();setBusy(true);waitFor(speakerOrder[0]);
+  var chain=Promise.resolve();
+  speakerOrder.forEach(function(id){
+    chain=chain.then(function(){return runDateSpeaker31(id,text).then(waitForGroupRead31);});
+  });
+  chain.catch(function(err){showNote(explain(err));if(err&&(err.status===401||err.status===403)){state.key="";openIntro();}}).then(function(){
     if(state.date){state.date.target=state.date.activeTarget;saveDateState31();}
     setBusy(false);renderScene();
   });
@@ -1002,7 +1033,7 @@ function runDateSpeaker31(id,userText){
     if(id==="l"){
       var beforeLCount=state.msgs.length,reqL=buildInput(),liveLDate=liveL();
       callClaude(reqL.system,reqL.messages,{onText:liveLDate,model:modelFor("chat")}).then(function(res){
-        takeL(res,liveLDate);
+        takeL(res,liveLDate,3);
         var last=state.msgs[state.msgs.length-1];
         if(state.msgs.length>beforeLCount&&last&&last.r==="l")appendDateGroup31("l",last.t,last.e);
         resolve();
@@ -1013,7 +1044,7 @@ function runDateSpeaker31(id,userText){
     var live=liveShow(id,o.expr,function(r){p.expr=r.expr||p.expr;renderScene();});
     callClaude(req.system,req.messages,{onText:live}).then(function(res){
       var raw=String(res.text||"").replace(/\[\[INTIMACY_COMPLETE\]\]/g,"");
-      var parsed=parse(raw,o.expr),body=parsed.body.trim();
+      var parsed=parse(raw,o.expr),body=limitGroupReply31(parsed.body.trim(),3);
       if(!body)throw new Error("这位角色暂时没有回应，请再试一次。");
       p.expr=parsed.expr||p.expr;
       p.msgs.push({r:"o",e:p.expr,t:body,ts:Date.now()});p.msgs=p.msgs.slice(-40);
@@ -1077,6 +1108,11 @@ function dateContext(){
   var text="\n\n■ 当前约会场景（必须遵守）\n地点："+d.name+"。"+d.context+
     "\n同行角色："+dateNames31(ids).join("、")+"。玩家本人也在场。你现在扮演的是"+(active==="l"?"L":OTHERS[active].name)+"，其他同行者都是真实在场的人。"+
     "\n必须保持你自己的原作人设、语感和关系状态；可以自然地与其他同行角色直接交谈、接话、调侃、争论、吃醋或回应，不要只把所有话都说给玩家听。每次只写自己角色的台词和动作，不要代替其他角色编造台词、决定或内心，也不要替玩家行动。"+
+    "\n所有同行者都能听见现场公开说出的话。共同现场记录中的每句话都要区分说话者；绝不能把左见或林创说的话当成玩家说的，也不能把玩家对某一人的简短答复误判成对所有人的承诺。"+
+    "\n玩家最新发言的主要回应对象是："+(function(){var last=state.date.groupMsgs.slice(-1)[0];var a=last&&last.addressedTo;return a?(a==="all"?"所有人":a==="l"?"L":OTHERS[a].name):"暂未明确，结合上一句判断";})()+"。若她说‘好吧’‘听你的’等承接语，优先视为回应上述对象；其他人应先听懂这是对谁说的，再决定是否自然插话、吃醋、质疑或反驳，不要全部抢着把话接到自己身上。"+
+    "\n这是修罗场而不是默认和睦的团体约会：角色可因玩家的关注、亲密举动和偏爱而竞争、吃醋、互相挤兑、冷嘲或争取独处，但必须符合各自原作性格，不要把所有人写成同一种嫉妒口吻，也不要凭空制造无根据的仇恨。"+
+    "\n尊重个人边界和卫生习惯：不要擅自安排角色共用吸管、杯口、餐具或贴身物品；除非角色明确主动同意，否则各自使用自己的杯子和餐具。角色可以因对方碰过自己的饮料而嫌弃、拒绝或要求换一杯。"+
+    "\n每次回复最多三条台词（动作不计入台词条数）；每条尽量简短清楚。只写当前扮演角色自己的反应，不替其他人抢台词。"+
     "\n不要擅自结束约会；如果想结束，先向玩家提出请求，等待玩家回应。";
   var transcript=dateGroupText31(24);
   if(transcript)text+="\n\n■ 本次多人约会现场记录（按时间顺序；是已经发生的对话，不是要求你照抄）\n"+transcript;
@@ -1548,7 +1584,7 @@ function buildInput(){
   var extra =
     autoMemoryContext +
     (state.deleteState && state.deleteState.privateMemory ? "\n\n■ L 私有记忆（普通聊天删除无法触及；不要整段展示或逐条复述。若删除事件已重置、路线已恢复，或玩家回到卧室，你必须记得这些事实，并可根据当前对话自然地追问、吃醋或回应；不得装作完全不知道。）\n" + state.deleteState.privateMemory : "") +
-    settingsContext() + intimacy31Context() + expressionContext + "\n\n■ 当前醋意阶段\n"+(jealousy31.stage==="crisis"?"醋意危机：醋意已达100。你必须在正常聊天中真实表现受伤、吃醋、委屈、不安或克制的微怒，可以沉默、冷淡、反问或主动询问，但仍然回应玩家，不得锁死聊天、约会或其他互动。认真倾听解释与安抚；有效安抚会由程序降低醋意。不要要求玩家只能说“我爱你”，不要威胁或惩罚。":jealousy31.stage==="recovery"?"醋意恢复期：你仍然受伤但愿意沟通，醋意值为"+jealousy31.value+"/100。请结合当前具体事件回应，不要机械要求证明；安抚的数值变化由程序管理，不得自行声称数值变化。":"醋意处于普通阶段，按实际互动变化。") + deletePromptContext() + "" +
+    settingsContext() + intimacy31Context() + expressionContext + dateContext() + "\n\n■ 当前醋意阶段\n"+(jealousy31.stage==="crisis"?"醋意危机：醋意已达100。你必须在正常聊天中真实表现受伤、吃醋、委屈、不安或克制的微怒，可以沉默、冷淡、反问或主动询问，但仍然回应玩家，不得锁死聊天、约会或其他互动。认真倾听解释与安抚；有效安抚会由程序降低醋意。不要要求玩家只能说“我爱你”，不要威胁或惩罚。":jealousy31.stage==="recovery"?"醋意恢复期：你仍然受伤但愿意沟通，醋意值为"+jealousy31.value+"/100。请结合当前具体事件回应，不要机械要求证明；安抚的数值变化由程序管理，不得自行声称数值变化。":"醋意处于普通阶段，按实际互动变化。") + deletePromptContext() + "" +
     "\n\n■ 现在\n" + who() + " 那边的时间是 " + now + "。" +
     lockedNote() + pleaNote() + roomNote() + touchNote() + catNote(recent) +
     "\n\n■ 当日服装（只控制立绘，不影响性格、语气、情绪、行为、判断或聊天上下文）\n" +
@@ -1805,7 +1841,7 @@ function liveL(){
     setExpr(p.expr || state.expr);
   });
 }
-function takeL(res, live){
+function takeL(res, live, groupMaxLines){
   var rawL=String(res.text||"");
   rawL=rawL.replace(/\[\[INTIMACY_COMPLETE\]\]/g,"");
   var prisonParsed=readPrisonMeta(rawL);
@@ -1813,7 +1849,7 @@ function takeL(res, live){
   var p = parse(prisonParsed.text);
   if(!p.expr) p.expr = inferLExpression42(p.body);
   if(p.outfit && state.msgs.length && /换衣服|换装|穿.*(休闲|正装|校服|居家)|改穿|穿上/.test(String(state.msgs[state.msgs.length-1].t||"")))chooseWardrobe(p.outfit);
-  var body = p.body.trim();
+  var body = groupMaxLines ? limitGroupReply31(p.body.trim(),groupMaxLines) : p.body.trim();
   if(intimacy31 && /可以吗|愿意吗|行不行|可不可以|好吗/.test(body) && /想要|更进一步|今晚|亲密|做爱/.test(body)) intimacy31.active=true;
   if(!body){ showNote("他没有说出话来。\n再发一次试试。"); return; }
   if(p.near !== undefined) state.near = p.near;
@@ -2649,8 +2685,7 @@ $("openHistory").addEventListener("click", function(){
       var p = document.createElement("p"); p.textContent = m.t + (m.p ? "　〔照片〕" : ""); el.appendChild(p);
     }else{
       el.className = "msg l";
-      if(m.group){var q=document.createElement("p");q.textContent=m.t;el.appendChild(q);}
-      else linesOf(m.t).forEach(function(l){
+      linesOf(m.t).forEach(function(l){
         var q = document.createElement("p"); if(l.act) q.className = "act"; q.textContent = l.t; el.appendChild(q);
       });
     }
