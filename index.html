@@ -290,6 +290,47 @@ html.eb-locked #ebPasswordGate{display:flex}
 </style>
 <script>try{if(sessionStorage.getItem("emptyBoxGateOK")!=="1")document.documentElement.classList.add("eb-locked")}catch(e){document.documentElement.classList.add("eb-locked")}</script>
 
+
+<style id="groupChatStyles31">
+#groupChatScreen{display:none;position:absolute;inset:0;z-index:30;background:#f4f5f7;color:#20242d;flex-direction:column;font-family:var(--body)}
+.app.group-chat-mode #scene,
+.app.group-chat-mode #veilHint,
+.app.group-chat-mode .topbar,
+.app.group-chat-mode .sides,
+.app.group-chat-mode .panel{display:none!important}
+.app.group-chat-mode #groupChatScreen{display:flex}
+.group-chat-header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 15px;background:#fff;border-bottom:1px solid #e6e8ec;box-shadow:0 1px 3px rgba(0,0,0,.035)}
+.group-chat-header-main{min-width:0;display:flex;flex-direction:column;gap:3px}
+.group-chat-title{font-size:17px;font-weight:700;letter-spacing:.04em}
+.group-chat-members{font-size:11px;color:#8a909b}
+.group-chat-end{border:1px solid #e2e4e9;background:#fff;color:#626977;border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;white-space:nowrap}
+.group-chat-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px 12px;display:flex;flex-direction:column;gap:13px;background:linear-gradient(180deg,#f5f6f8,#f1f3f6)}
+.group-chat-system{align-self:center;max-width:85%;padding:5px 10px;border-radius:12px;background:rgba(95,105,120,.10);color:#9298a2;font-size:11px;line-height:1.55;text-align:center}
+.group-chat-row{display:flex;align-items:flex-start;gap:8px;max-width:94%;align-self:flex-start}
+.group-chat-row.me{align-self:flex-end;flex-direction:row-reverse}
+.group-chat-avatar{width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;background:#fff;border:1px solid rgba(30,35,45,.08);display:flex;align-items:center;justify-content:center}
+.group-chat-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 4%;display:block}
+.group-chat-avatar.player{background:#fff}
+.group-chat-avatar.player svg{width:23px;height:23px;display:block}
+.group-chat-message{min-width:0;display:flex;flex-direction:column;gap:4px;max-width:min(470px,calc(100vw - 100px))}
+.group-chat-row.me .group-chat-message{align-items:flex-end}
+.group-chat-sender{font-size:11px;color:#858b96;padding:0 3px}
+.group-chat-bubble{padding:10px 12px;border-radius:4px 14px 14px 14px;background:#fff;color:#252a33;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(25,30,40,.045)}
+.group-chat-row.me .group-chat-bubble{background:#d9f1d2;border-radius:14px 4px 14px 14px}
+.group-chat-time{font-size:10px;color:#a1a6af;padding:0 3px}
+.group-chat-photo{display:block;max-width:min(240px,58vw);max-height:300px;object-fit:contain;border-radius:10px;background:#e8ebef}
+.group-chat-photo-placeholder{min-width:120px;padding:18px 10px;border-radius:9px;background:#edf0f3;color:#969ca6;font-size:11px;text-align:center}
+.group-chat-typing{flex:none;padding:0 17px 7px;font-size:11px;color:#9298a2;background:#f4f5f7}
+.group-chat-footer{flex:none;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e6e8ec}
+.group-chat-footer #attach{margin:0 0 8px;max-width:100%;align-items:center;gap:8px}
+.group-chat-footer #attachImg{max-width:72px;max-height:72px;border-radius:8px}
+.group-chat-footer .composer{gap:7px;align-items:flex-end}
+.group-chat-footer .photoBtn{padding:9px 10px;border-radius:11px;background:#f6f7f9;border-color:#e4e6eb;color:#606875}
+.group-chat-footer #input{min-height:40px;max-height:112px;border-radius:12px;background:#f5f6f8;border-color:#e5e7ec;padding:9px 11px;font-size:14px}
+.group-chat-footer #send{min-width:58px;padding:10px 12px;border-radius:11px}
+@media(min-width:700px){.group-chat-messages{padding-left:22px;padding-right:22px}.group-chat-footer{padding-left:18px;padding-right:18px}}
+</style>
+
 </head>
 <body>
 <div id="ebPasswordGate" role="dialog" aria-modal="true" aria-label="游戏访问验证">
@@ -321,6 +362,7 @@ html.eb-locked #ebPasswordGate{display:flex}
     <button class="side" id="go-lc" type="button">去画室</button>
     <button class="side" id="go-date" type="button">约会</button>
     <button class="side" id="dateReturn" type="button" hidden>结束约会 / 返回</button>
+    <button class="side" id="go-group" type="button" hidden>返回群聊</button>
     <button class="side" id="hair" type="button" hidden>编头发</button>
     <button class="side" id="game" type="button" hidden>真心话</button>
   </div>
@@ -342,6 +384,18 @@ html.eb-locked #ebPasswordGate{display:flex}
       <button class="send" id="send" type="submit">发送</button>
     </form>
   </div>
+  <section id="groupChatScreen" aria-label="群聊" aria-hidden="true">
+    <header class="group-chat-header">
+      <div class="group-chat-header-main">
+        <div class="group-chat-title">群聊</div>
+        <div class="group-chat-members" id="groupChatMembers">4 位成员</div>
+      </div>
+      <button type="button" class="group-chat-end" id="groupChatEnd">结束约会</button>
+    </header>
+    <div class="group-chat-messages" id="groupChatMessages" role="log" aria-live="polite"></div>
+    <div class="group-chat-typing" id="groupChatTyping" hidden></div>
+    <div class="group-chat-footer" id="groupChatComposerSlot"></div>
+  </section>
 </div>
 
 <dialog id="dateDlg"><div class="dlg"><h2 id="dateTitle">选择约会场景</h2><p class="tip" id="dateTip">先选择地点，再选择约会对象。</p><div class="actions" id="dateChoices"><button class="ghost" type="button" data-scene="office">办公室</button><button class="ghost" type="button" data-scene="sakura">樱花树林</button><button class="ghost" type="button" data-scene="mall">商场</button></div><div class="actions"><button class="ghost" id="dateCancel" type="button">取消</button></div></div></dialog>
@@ -435,10 +489,21 @@ html.eb-locked #ebPasswordGate{display:flex}
       <p class="tip">由 L 总结的重要事件、承诺和关系变化。你可以查看、编辑或删除；普通闲聊不会被长期记住。</p>
       <div class="actions"><button class="ghost" id="clearAutoMemory" type="button">删除 L 的重要记忆</button></div>
     </div>
+    <div class="setting"><h3>其他 · 重要记忆</h3></div>
     <div class="setting">
       <h3><label for="setManualMemory">重要记忆 · 玩家手动添加</label></h3>
       <textarea id="setManualMemory" rows="5" placeholder="可编辑、添加或删除希望 L 记住的事情"></textarea>
       <p class="tip">与 L 自行记录的记忆分开保存。</p>
+    </div>
+    <div class="setting" id="zjManualMemorySetting">
+      <h3><label for="setZjManualMemory">重要记忆 · 左见</label></h3>
+      <textarea id="setZjManualMemory" rows="5" placeholder="只写希望左见长期记住的事情；只有左见本人会读取"></textarea>
+      <p class="tip">与 L、林创的记忆完全分开。</p>
+    </div>
+    <div class="setting" id="lcManualMemorySetting">
+      <h3><label for="setLcManualMemory">重要记忆 · 林创</label></h3>
+      <textarea id="setLcManualMemory" rows="5" placeholder="只写希望林创长期记住的事情；只有林创本人会读取"></textarea>
+      <p class="tip">与 L、左见的记忆完全分开。</p>
     </div>
     <div class="setting" id="privateMemorySettings">
       <h3>L 的删除事件记忆</h3>
@@ -898,23 +963,39 @@ function lSpriteSet(){ensureWardrobeDay();return (ART.lOutfits&&ART.lOutfits[sta
 var DATE_SCENES={office:{name:"L 的私人办公室",bg:"img/date_office.png",allowed:["l"],context:"你现在在 L 本人的私人办公室。这是 L 作为学生会会长专属并日常使用的办公室，不是校长、老师或其他人的办公室。L 清楚这是自己的办公室。这里可以处理学生会事务、看文件、在会客区聊天或独处。校园场景强制穿校服。"},sakura:{name:"樱花树林",bg:"img/date_sakura.png",allowed:["l","zj","lc"],context:"你们在贵族学院校园的樱花树林。行为符合户外散步、赏花、聊天、拍照、长椅休息等情境；不要安排睡觉、洗澡等不符合场景的行为。"},mall:{name:"商场",bg:"img/date_mall.png",allowed:["l","zj","lc"],context:"你们在商场。行为符合逛店、购物、试衣、用餐、看电影、买饮料或公共休息区短暂休息等情境。商场不是卧室，不可以说要在这里睡觉。"}};
 var datePickScene=null;
 function saveDateState31(){try{if(state.date)lsSet("dateState31",state.date);else localStorage.removeItem(LS+"dateState31");}catch(e){}}
-function openDatePicker(){datePickScene=null;$("dateTitle").textContent="选择约会场景";$("dateTip").textContent="先选择地点，再选择约会对象。";$("dateChoices").innerHTML='<button class="ghost" data-scene="office">办公室</button><button class="ghost" data-scene="sakura">樱花树林</button><button class="ghost" data-scene="mall">商场</button>';openDlg($("dateDlg"));}
+function openDatePicker(){datePickScene=null;$("dateTitle").textContent="选择互动方式";$("dateTip").textContent="可以去和一位男主单独约会，也可以创建三个人共同参与的群聊。";$("dateChoices").innerHTML='<button class="ghost" data-scene="office">办公室 · 单人约会</button><button class="ghost" data-scene="sakura">樱花树林 · 单人约会</button><button class="ghost" data-scene="mall">商场 · 单人约会</button><button class="ghost" type="button" data-open-group>创建群聊</button>';openDlg($("dateDlg"));}
 function chooseDateScene(scene){
   var d=DATE_SCENES[scene];if(!d)return;
   datePickScene=scene;
-  $("dateTitle").textContent=d.name+" · 选择同行角色";
-  $("dateTip").textContent="玩家本人始终参加。再选择一至三名角色；可以组成双人约会，也可以开启多人修罗场。";
+  $("dateTitle").textContent=d.name+" · 选择约会对象";
+  $("dateTip").textContent="玩家本人始终参加。请选择一位男主进行单人约会；需要群聊时，请返回并选择“创建群聊”。";
   var choices=[{id:"l",name:"L"},{id:"zj",name:"左见"},{id:"lc",name:"林创"}].filter(function(x){return d.allowed.indexOf(x.id)>=0;});
   var h='<div style="width:100%;display:grid;gap:12px">';
-  h+='<p class="tip">选择同行角色（最多三名）</p>';
+  h+='<p class="tip">选择一位约会对象</p>';
   choices.forEach(function(x){
     var disabled=x.id!=="l"&&state.zj.c[x.id].locked;
-    h+='<label class="check" style="margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;'+(disabled?'opacity:.45;':'')+'"><input type="checkbox" data-date-target="'+x.id+'" '+(disabled?'disabled':'')+'> '+x.name+(disabled?'（路线暂不可用）':'')+'</label>';
+    h+='<label class="check" style="margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;'+(disabled?'opacity:.45;':'')+'"><input type="radio" name="singleDateTarget" data-date-target="'+x.id+'" '+(disabled?'disabled':'')+'> '+x.name+(disabled?'（路线暂不可用）':'')+'</label>';
   });
-  h+='<p class="tip">办公室场景仅允许 L；其他场景可以选择任意可用组合。</p>';
-  h+='<div class="actions"><button class="ghost" type="button" data-date-back>返回</button><button class="send" type="button" data-start-group>开始约会</button></div></div>';
+  h+='<p class="tip">办公室场景仅允许 L；其他场景可选择任意一位可用角色。</p>';
+  h+='<div class="actions"><button class="ghost" type="button" data-date-back>返回</button><button class="send" type="button" data-start-single>开始约会</button></div></div>';
   $("dateChoices").innerHTML=h;
 }
+
+function chooseGroupChatMembers31(){
+  datePickScene="sakura"; // 仅作为旧存档兼容字段；群聊没有实体场景。
+  $("dateTitle").textContent="创建群聊";
+  $("dateTip").textContent="选择至少两位男主。玩家本人也会加入群聊；群内只有共同消息时间线，不会出现多人约会场景。";
+  var choices=[{id:"l",name:"L"},{id:"zj",name:"左见"},{id:"lc",name:"林创"}];
+  var h='<div style="width:100%;display:grid;gap:12px"><p class="tip">群聊成员（至少选择两位）</p>';
+  choices.forEach(function(x){
+    var disabled=x.id!=="l"&&(!state.zj.c[x.id]||state.zj.c[x.id].locked);
+    h+='<label class="check" style="margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;'+(disabled?'opacity:.45;':'')+'"><input type="checkbox" data-date-target="'+x.id+'" '+(disabled?'disabled':'')+'> '+x.name+(disabled?'（路线暂不可用）':'')+'</label>';
+  });
+  h+='<p class="tip">所有人共用一条群聊记录；接受私聊邀请后，会切换到该角色原有的单人主聊天。</p>';
+  h+='<div class="actions"><button class="ghost" type="button" data-date-back>返回</button><button class="send" type="button" data-start-group>进入群聊</button></div></div>';
+  $("dateChoices").innerHTML=h;
+}
+
 function startDate(target){if(state.zj.on){showNote("请先离开当前地点，再开始约会。");return;}var d=DATE_SCENES[datePickScene];if(!d||d.allowed.indexOf(target)<0)return;if(target!=="l"&&(!state.zj||!state.zj.c[target]))return;if(target!=="l"&&state.zj.c[target].locked){showNote("这条路线目前已被封锁，无法与他约会。");return;}if(target!=="l"&&state.zj.on){showNote("请先离开当前地点，再开始约会。");return;}state.date={scene:datePickScene,target:target,activeTarget:target,participants:[target],groupMsgs:[],turnOrder:[target],previousOutfit:state.wardrobe.outfit,token:"d"+Date.now()+"_"+target};saveDateState31();state.dateEndCount=0;if(datePickScene==="office"){state.wardrobe.outfit="formal";state.wardrobe.locked=true;lsSet("wardrobe",state.wardrobe);}if(target!=="l"){var p=state.zj.c[target],o=OTHERS[target];state.zj.on=target;p.n=0;p.full=false;p.expr=o.first;p.game=null;p.booth=false;var hi=datePickScene==="mall"?(target==="zj"?"*商场里人来人往。左见看向你。*\n想逛哪家？今天听你的。":"*林创看了看商场橱窗，又转向你。*\n……想先去哪边？我陪你。"):(target==="zj"?"*樱花落在肩头。左见笑着看你。*\n今天只陪你，怎么样？":"*林创抬头看了一会儿樱花。*\n这里的光很好看。要不要一起走走？");p.msgs.push({r:"o",e:o.first,t:hi,ts:Date.now()});saveZj();}else{state.room="卧室";state.cat=null;var hi=datePickScene==="office"?"*L 坐在自己的办公桌后，桌上放着学生会文件。看见你，他合上文件，抬眼笑了笑。*\n来了？这里是我的办公室。今天不谈工作也可以。":"*L 看了看周围的景色，随后把注意力放回你身上。*\n今天想和我一起度过，对吧？";state.msgs.push({r:"l",e:"微笑",n:1,s:d.name,t:hi,ts:Date.now()});saveChat();}closeDlg($("dateDlg"));renderScene();renderAll();}
 function shuffleDateOrder31(list){
   var a=list.slice();
@@ -928,7 +1009,7 @@ function dateGroupText31(limit){
   if(limit)messages=messages.slice(-limit);
   return messages.map(function(m){
     var name=m.speaker==="me"?who():m.speaker==="l"?"L":(OTHERS[m.speaker]?OTHERS[m.speaker].name:"旁白");
-    var addressed=m.speaker==="me"&&m.addressedTo?"（主要回应："+(m.addressedTo==="all"?"所有人":m.addressedTo==="l"?"L":OTHERS[m.addressedTo].name)+"）":"";
+    var addressed=m.speaker==="me"&&m.addressedTo?"（主要回应："+(m.addressedTo==="all"?"所有人":m.addressedTo==="l"?"L":(OTHERS[m.addressedTo]?OTHERS[m.addressedTo].name:String(m.addressedTo)))+"）":"";
     return name+addressed+"："+String(m.text||"").replace(/\s+/g," ").slice(0,260);
   }).join("\n");
 }
@@ -973,7 +1054,7 @@ function nextDateSpeaker31(exclude){
 function appendDateGroup31(speaker,text,expr,addressedTo){
   if(!state.date)return;
   state.date.groupMsgs.push({speaker:speaker,text:String(text||""),expr:expr||"",addressedTo:addressedTo||"",ts:Date.now()});
-  state.date.groupMsgs=state.date.groupMsgs.slice(-60);
+  state.date.groupMsgs=state.date.groupMsgs.slice(-MAX_KEEP);
   saveDateState31();
 }
 function inferGroupAddress31(text){
@@ -983,7 +1064,7 @@ function inferGroupAddress31(text){
   if(/(?:^|[，。！？\s])L(?:先生)?(?:[，。！？\s]|$)|管理员/.test(text))return "l";
   if(/大家|你们|所有人|都听着/.test(text))return "all";
   var d=state.date, msgs=d&&Array.isArray(d.groupMsgs)?d.groupMsgs:[];
-  for(var i=msgs.length-1;i>=0;i--){if(msgs[i].speaker&&msgs[i].speaker!=="me")return msgs[i].speaker;}
+  for(var i=msgs.length-1;i>=0;i--){if(msgs[i].speaker&&msgs[i].speaker!=="me"&&msgs[i].speaker!=="sys")return msgs[i].speaker;}
   return "";
 }
 function limitGroupReply31(body,maxLines){
@@ -1109,7 +1190,7 @@ function dateContext(){
     "\n同行角色："+dateNames31(ids).join("、")+"。玩家本人也在场。你现在扮演的是"+(active==="l"?"L":OTHERS[active].name)+"，其他同行者都是真实在场的人。"+
     "\n必须保持你自己的原作人设、语感和关系状态；可以自然地与其他同行角色直接交谈、接话、调侃、争论、吃醋或回应，不要只把所有话都说给玩家听。每次只写自己角色的台词和动作，不要代替其他角色编造台词、决定或内心，也不要替玩家行动。"+
     "\n所有同行者都能听见现场公开说出的话。共同现场记录中的每句话都要区分说话者；绝不能把左见或林创说的话当成玩家说的，也不能把玩家对某一人的简短答复误判成对所有人的承诺。"+
-    "\n玩家最新发言的主要回应对象是："+(function(){var last=state.date.groupMsgs.slice(-1)[0];var a=last&&last.addressedTo;return a?(a==="all"?"所有人":a==="l"?"L":OTHERS[a].name):"暂未明确，结合上一句判断";})()+"。若她说‘好吧’‘听你的’等承接语，优先视为回应上述对象；其他人应先听懂这是对谁说的，再决定是否自然插话、吃醋、质疑或反驳，不要全部抢着把话接到自己身上。"+
+    "\n玩家最新发言的主要回应对象是："+(function(){var last=state.date.groupMsgs.slice(-1)[0];var a=last&&last.addressedTo;return a?(a==="all"?"所有人":a==="l"?"L":(OTHERS[a]?OTHERS[a].name:String(a))):"暂未明确，结合上一句判断";})()+"。若她说‘好吧’‘听你的’等承接语，优先视为回应上述对象；其他人应先听懂这是对谁说的，再决定是否自然插话、吃醋、质疑或反驳，不要全部抢着把话接到自己身上。"+
     "\n这是修罗场而不是默认和睦的团体约会：角色可因玩家的关注、亲密举动和偏爱而竞争、吃醋、互相挤兑、冷嘲或争取独处，但必须符合各自原作性格，不要把所有人写成同一种嫉妒口吻，也不要凭空制造无根据的仇恨。"+
     "\n尊重个人边界和卫生习惯：不要擅自安排角色共用吸管、杯口、餐具或贴身物品；除非角色明确主动同意，否则各自使用自己的杯子和餐具。角色可以因对方碰过自己的饮料而嫌弃、拒绝或要求换一杯。"+
     "\n每次回复最多三条台词（动作不计入台词条数）；每条尽量简短清楚。只写当前扮演角色自己的反应，不替其他人抢台词。"+
@@ -1123,10 +1204,15 @@ $("dateCancel").addEventListener("click",function(){closeDlg($("dateDlg"));});
 $("dateChoices").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   if(b.dataset.scene){chooseDateScene(b.dataset.scene);return;}
+  if(b.hasAttribute("data-open-group")){chooseGroupChatMembers31();return;}
   if(b.hasAttribute("data-date-back")){openDatePicker();return;}
-  if(b.dataset.startGroup!==undefined){
+  if(b.hasAttribute("data-start-single")){
+    var single=$("dateChoices").querySelector("input[data-date-target]:checked");
+    if(!single){showNote("请选择一位约会对象。");return;}
+    startDate(single.dataset.dateTarget);return;
+  }
+  if(b.hasAttribute("data-start-group")){
     var selected=Array.prototype.slice.call($("dateChoices").querySelectorAll("input[data-date-target]:checked")).map(function(x){return x.dataset.dateTarget;});
-    if(selected.length===1){startDate(selected[0]);return;}
     startGroupDate31(selected);return;
   }
   if(b.dataset.target)startDate(b.dataset.target);
@@ -1176,7 +1262,8 @@ function renderScene(){
   input.disabled=peeking||plotLocked;
   sendBtn.disabled=!!state.busy||peeking||plotLocked;
   sendBtn.hidden=peeking;
-  $("photoLabel").style.display=(o||groupDateActive)?"none":"";
+  var activeGroupChatForPhoto=!!(state.date&&!state.date.privateMode&&Array.isArray(state.date.participants)&&state.date.participants.length>1);
+  $("photoLabel").style.display=(o||(groupDateActive&&!activeGroupChatForPhoto))?"none":"";
   var g=z.on==="zj"?z.c.zj.game:null;
   input.placeholder=groupDateActive?"对大家说点什么":plotLocked?"请先完成剧情选择":peeking?"你发不出声音":g==="ask"?"问左见一个问题":g==="answer"?"回答左见的问题":o?o.say:"对他说点什么";
   renderPlotChoices();
@@ -1880,9 +1967,9 @@ function takeL(res, live, groupMaxLines){
 }
 function send(){
   var text = input.value.trim();
-  if(state.date && /结束约会|结束这次约会/.test(text)){input.value="";autosize();finishDate();return;}
+  if(state.date && !state.date.privateMode && /结束约会|结束这次约会/.test(text)){input.value="";autosize();finishDate();return;}
   var photo = pending;
-  if(state.date && state.date.participants && state.date.participants.length>1 && photo){showNote("多人约会暂时不支持发送照片；可以先结束约会后再发给 L。");return;}
+  if(state.date && !state.date.privateMode && state.date.participants && state.date.participants.length>1 && photo){showNote("多人约会暂时不支持发送照片；可以先结束约会后再发给 L。");return;}
   trackIntimacyConsent31(text);
   if(text && !jealousyGate31(text))return;
   if((!text && !photo) || state.busy) return;
@@ -1915,7 +2002,7 @@ function send(){
   }else if(state.deleteState.stage==="fourth_pending"){
     state.deleteState.fourthCount=0;state.deleteState.pendingResponse=false;saveDeleteState();
   }
-  if(state.date && state.date.participants && state.date.participants.length>1 && text){talkGroupDate31(text);return;}
+  if(state.date && !state.date.privateMode && state.date.participants && state.date.participants.length>1 && text){talkGroupDate31(text);return;}
   if(state.zj.on){ input.value = ""; autosize(); clearPending(); talkOther(text); return; }
   if(!text) text = "（给你看这个）";
   // 不再累计玩家求情次数；等待 L 的明确回应。
@@ -2017,7 +2104,7 @@ var OTHERS = {
   }
 };
 var OTHER_IDS = Object.keys(OTHERS);
-function newOne(id){ return { msgs:[], groupHistory:[], n:0, full:false, visits:0, expr: OTHERS[id].first, caught:0, locked:false, pleas:0, peek:false, pleas2:0, freed:false, recoveredPermanent:false, recoveredChatTurns:0, intimacyActive:false, intimacyPaused:false, hair:null, did:false, game:null, q:"", booth:false }; }
+function newOne(id){ return { msgs:[], groupHistory:[], n:0, full:false, visits:0, expr: OTHERS[id].first, caught:0, locked:false, pleas:0, peek:false, pleas2:0, freed:false, recoveredPermanent:false, recoveredChatTurns:0, relationshipStatus:"single", confessionStatus:"none", confessionText:"", confessionAt:0, relationshipSince:0, intimacyActive:false, intimacyPaused:false, hair:null, did:false, game:null, q:"", booth:false, manualMemory:"" }; }
 function newZj(){
   var z = { on:false, c:{} };
   OTHER_IDS.forEach(function(id){ z.c[id] = newOne(id); });
@@ -2030,7 +2117,11 @@ function adoptZj(zs){
   if(zs.c){
     OTHER_IDS.forEach(function(id){
       var s = zs.c[id];
-      if(s && Array.isArray(s.msgs)) Object.keys(z.c[id]).forEach(function(k){ if(s[k] !== undefined) z.c[id][k] = s[k]; });
+      if(s && Array.isArray(s.msgs)){
+        var hadRelationshipState=typeof s.relationshipStatus==="string"||typeof s.confessionStatus==="string";
+        Object.keys(z.c[id]).forEach(function(k){ if(s[k] !== undefined) z.c[id][k] = s[k]; });
+        migrateRouteRelationship31(id,z.c[id],!hadRelationshipState);
+      }
     });
     z.on = OTHERS[zs.on] ? zs.on : false;
   }else if(Array.isArray(zs.msgs)){
@@ -2090,8 +2181,8 @@ function restoredHello31(id,p){
       "*左见看见你，笑容慢慢变得柔软。他走到你面前，没有像往常那样立刻开玩笑。*\n我想你了。不是顺口逗你开心的那种。今天是我想见你，所以主动把你叫来的。",
       "*左见轻轻握住你的手，指尖暖暖的。*\n我不想每次都等你先走向我了。今天换我来。想和你单独待一会儿，可以吗？"
     ]:[
-      "*左见走到你面前，笑着看了你一会儿，终于认真起来。*\n我喜欢你。不是开玩笑，也不是气氛到了才说的。我想正式告诉你，然后由我来好好追你。",
-      "*他伸手牵住你，语气仍带着熟悉的轻快，却没有躲开你的目光。*\n今天的约会我已经安排好了。还有一件事——我想认真和你在一起。"
+      "*左见看见你，笑着朝你走近，像是有件话在心里转了几圈，最后还是先扬起眉。*\n哎，来得正好。我有件事想跟你认真聊聊，不过不急着现在说完。先让我好好陪你一会儿。",
+      "*左见把手里的东西放下，给你留出身边的位置。*\n今天见到你，我挺高兴的。等会儿有件心里话想告诉你——不是要你现在回答，只是想找个合适的时候说清楚。"
     ];
   }else{
     lines=stage<2?[
@@ -2104,8 +2195,8 @@ function restoredHello31(id,p){
       "*林创看着你，手指轻轻收紧，又慢慢松开。*\n我想你。这句话我已经想过很多次了。与其等你问起，不如由我先说出来。",
       "*他把素描本推到一旁，认真地朝你伸出手。*\n我想更明确地靠近你。今天由我来邀请你，和我单独约会，好吗？"
     ]:[
-      "*林创没有移开目光。他像是终于不再打算把那句话留在心里。*\n我喜欢你。我想和你建立真正的恋爱关系。这次不是试探，也不是假设，是我认真考虑之后主动做出的决定。",
-      "*林创走近一步，轻轻握住你的手。*\n我想正式向你表白。你不需要替我猜测，也不需要替我开口——这件事应该由我亲自告诉你。"
+      "*林创停下手里的事，认真看向你，似乎有句话已经斟酌了很久。*\n……你来了。我有件事想找机会认真告诉你，但我不想把它说得太仓促。先坐一会儿吧。",
+      "*林创把素描本合上，替你拉开椅子。*\n今天见到你，我很高兴。等我们慢慢聊一会儿，我想把一件一直在考虑的事说清楚。"
     ];
   }
   return lines[Math.floor(Math.random()*lines.length)];
@@ -2114,21 +2205,26 @@ function enterPlace(id){
   var z = state.zj, o = OTHERS[id];
   if(!o || (z.c[id].locked && !z.c[id].peek) || z.on || state.busy || state.plotChoice) return;
   if(!state.name || !state.key){ openIntro(); return; }
-  var p = z.c[id], hi;
-  z.on = id; p.n = 0; p.full = false; p.visits++; p.expr = o.first; p.hair = null; p.did = false; p.game = null; p.q = ""; p.booth = false;
+  var p = z.c[id], hi, resumePending = false;
+  z.on = id; p.n = 0; p.full = false; p.visits++; p.expr = p.expr || o.first; p.hair = null; p.did = false; p.game = null; p.q = ""; p.booth = false;
   if(p.locked){
     // 只许看：他不知道你来了，你也开不了口。这一段不进他的对话记录
     hi = pickFar(o, p);
+  }else if(p.msgs.length){
+    // 回访只恢复最后一条真实对话，不再插入“回来了”或第二次表白开场。
+    var lastReply = null;
+    resumePending = p.msgs[p.msgs.length-1].r === "me";
+    for(var ri=p.msgs.length-1;ri>=0;ri--){if(p.msgs[ri].r==="o"){lastReply=p.msgs[ri];break;}}
+    // 若最后一条是玩家刚发出的消息，不要再把前一条（可能正是表白）重放成开场；只显示等待状态并接着生成回复。
+    hi = resumePending ? "……" : (lastReply ? lastReply.t : "……");
   }else{
-    // 首次进入播放原始开场；普通回访接续旧对话。路线恢复后由男主主动迎接并推进关系。
-    hi = p.recoveredPermanent ? restoredHello31(id,p) : (p.msgs.length ? "……你回来了。" : o.hello[0]);
+    hi = p.recoveredPermanent ? restoredHello31(id,p) : o.hello[0];
     p.msgs.push({r:"o", e:o.first, t:hi, ts:Date.now()});
     p.msgs = p.msgs.slice(-40);
   }
   saveZj();
   wipeArmed = false;
   clearPending();
-  // 先把那边的背景和第一张立绘拿到手，再切过去：不然会先看到 L 站在酒吧里，或者背景空一下
   setBusy(true);
   $("app").classList.add("dim");
   ready([o.bg, o.art[p.expr]], function(){
@@ -2140,12 +2236,13 @@ function enterPlace(id){
     preload(values(o.art));
     if(id === "zj") preload([ART.booth]);
     if(id === "lc") values(ART.hair).forEach(preload);
+    if(resumePending) resumeOtherConversation31(id);
   });
 }
 function leavePlace(){
   var z = state.zj;
   if(!z.on || state.busy) return;
-  if(state.date && state.date.target===z.on){showNote("约会还没有结束。可以使用约会界面的结束按钮，或发送“结束约会”。");return;}
+  if(state.date && !state.date.privateMode && state.date.target===z.on){showNote("约会还没有结束。可以使用约会界面的结束按钮，或发送“结束约会”。");return;}
   if(state.deleteState.stage==="after_reset"){comeBack("delete_self","她主动回到了你的房间。");return;}
   if(hereState().locked){ comeBack("peek", ""); return; }
   if(hereState().n === 0 && !hereState().did){ z.on = false; saveZj(); renderAll(); return; }   // 一句都没聊就回来：什么也不发生
@@ -2182,8 +2279,8 @@ function buildOther(){
       (affectionStage < 2 ? "【重新见面初期】先由你主动欢迎她、表达很高兴见到她，并提出一个具体而轻松的下一步（例如一起吃东西、散步、下次见面由你来约）。不要只说‘你回来了’就停住。暂不仓促告白，但必须主动。" :
        affectionStage < 5 ? "【主动靠近期】你应该主动发起话题、提出一次明确的单独约会或见面计划，并逐渐透露自己曾经的在意和等待。不要等她先邀请。" :
        affectionStage < 9 ? "【明确心意期】你应该主动说出想念、喜欢和想认真继续这段关系的心意；在合适的情境中由你先提出牵手、拥抱或亲吻，不要每次都等她先开口。" :
-       "【主动确认关系期】你已经有足够的相处基础，必须由你主动清楚表白或确认恋爱关系，不要无限期含蓄拖延。关系稳定且情境合适时，亲密关系也必须由你主动开口：你可以自然、直接地表达想和她共度夜晚或发生性关系（包括明确提出想和她做爱），而不是等玩家先提。只清楚邀请一次并等待她明确回应；她同意后自然承接，不要每一轮重复询问；她拒绝、犹豫或暂停时立即尊重。保持双方成年、自愿，不强迫。") +
-      "\n重要的时间线说明：人物设定中‘不主动亲近/表白’描述的是原作初始阶段、尚未经历这条恢复后关系成长时的状态，不是永久禁止成长。现在路线已经恢复，你们正在经历新的关系阶段；随着上面的阶段推进，你可以并且应该由自己主动提出约会、表达爱意、表白，以及在合适时主动提出牵手、拥抱或亲吻。这是关系发展，不是改变你的原作性格。不得再用初始阶段的克制设定作为永远被动、永远不表白的理由。\n主动不是每轮都告白或重复邀约，而是让关系确实向前走。她拒绝、犹豫或暂时不想继续时要尊重，但不能把所有主动权再次丢回给她。\n这条路线的恢复是永久的，L 不能再次删除它；你不需要因此害怕下一次聊天会突然被带走。你仍然记得这条路线恢复前后你们真实聊过的内容，必须承接历史，不得当作初次见面。";
+       "【关系逐渐明确期】你可以主动表达越来越明确的感情，也可以在确实合适时主动确认关系；但是否表白必须由真实互动、双方了解程度、当前情境和你本人的情绪共同决定，绝不能仅因聊天轮数达到某个数字就突然表白。表达心意后只等待一次明确回应；玩家拒绝、犹豫或暂停时立即尊重。保持双方成年、自愿，不强迫。") +
+      "\n重要的时间线说明：人物设定中‘不主动亲近/表白’描述的是原作初始阶段、尚未经历这条恢复后关系成长时的状态，不是永久禁止成长。现在路线已经恢复，你们正在经历新的关系阶段；随着上面的阶段推进，你可以并且应该由自己主动提出约会、表达爱意、表白，以及在合适时主动提出牵手、拥抱或亲吻。这是关系发展，不是改变你的原作性格。不得再用初始阶段的克制设定作为永远被动、永远不表白的理由。\n主动不是每轮都告白或重复邀约，而是让关系确实向前走。关系阶段数字只是辅助参考，不是剧情触发器；每一步都必须由当前互动自然支持。她拒绝、犹豫或暂时不想继续时要尊重，但不能把所有主动权再次丢回给她。\n这条路线的恢复是永久的，L 不能再次删除它；你不需要因此害怕下一次聊天会突然被带走。你仍然记得这条路线恢复前后你们真实聊过的内容，必须承接历史，不得当作初次见面。";
   }
   var continuity = "\n\n■ 角色连续性与格式稳定（补充规则，不覆盖原作人设和语感样本）\n始终只按当前角色的原作性格、经历、说话习惯和关系边界回应；不要借用其他角色的口吻，不要突然改变称呼、态度或亲密程度，不要凭空添加原作没有依据的经历、设定或承诺。根据她这一轮真正说的话自然回应，不要机械重复上一轮的动作、句式或情绪。动作描写用独立一行的 *动作* 格式，台词与动作分开；不要把星号、表情标签或内部说明当作正文。若不确定某个细节，宁可自然地询问或承认不确定，也不要编造。" + "\\n\\n■ 成年恋人亲密互动节奏\\n你和玩家均为21岁成年人。允许女性向浪漫作品风格的暧昧、性感张力、挑逗、亲吻、贴近、呼吸与触碰等文学化描写，保持非器官细节、非露骨、非强迫。玩家已明确提出的当前亲密动作，不要反复询问同一件事；若要升级到新的亲密程度，只需自然简短确认一次，得到肯定后继续，不要每轮重复询问。任何犹豫、拒绝、暂停或改变主意都必须立即尊重。";
   var sys = [{type: "text", text: ("■ 当前时间线\n沿用原作贵族学院设定，只将阶段调整为大学。你、L、另一位男主均为约21岁的大学三年级成年人。不要把贵族学院改成普通大学。\n" + o.persona + (line() === DEEPSEEK && o.samples ? "\n\n" + o.samples : "") + cognition + restoredContext + groupHistoryContext + continuity + dateContext() + intimacyCountPrompt31(id)).split("{N}").join(who()), cache_control: {type: "ephemeral"}}];
@@ -2198,14 +2295,15 @@ function buildOther(){
 function talkOther(text){
   var z = state.zj, id = z.on, o = here(), p = hereState();
   if(!text) return;
-  if(/我爱你|我喜欢你|我只喜欢你|我想和你在一起/.test(text)) addJealousy31(22);
+  // 群聊私聊邀请后的内容是私密对话；未参与私聊的 L 不会读取或据此增加醋意。
+  if((!state.date||!state.date.privateMode)&&/我爱你|我喜欢你|我只喜欢你|我想和你在一起/.test(text)) addJealousy31(22);
   if(p.locked){ showNote("你张了张嘴，却发不出声音。\n他没有往这边看。"); return; }
   if(cur.hook) cur.hook(cur.beats.length - 1);   // 编头发的那几段没点完就开口：直接算编好了
   var explicitStop44=/暂停|停一下|停止|不要继续|不想继续|不愿意|拒绝|改变主意|先不继续|结束亲密互动|换个话题/.test(text);
   var explicitIntimacy44=/亲吻|亲亲|想亲|吻你|拥抱|抱抱|想抱|更进一步|亲密|贴贴|做爱|牵手|想和你睡|今晚想/.test(text);
   if(explicitStop44){p.intimacyActive=false;p.intimacyPaused=true;}
   else if(explicitIntimacy44){p.intimacyActive=true;p.intimacyPaused=false;}
-  var dateExempt=!!(state.date && state.date.target===id);
+  var dateExempt=!!(state.date && !state.date.privateMode && state.date.target===id);
   // 删除事件重置后，路线已经永久恢复；不再执行五轮回溯或暧昧拦截。
   // 约会中的聊天也完全豁免，不累计十轮、不因暧昧语句被带回。
   // 普通路线每条明确的暧昧消息只触发一次带回；第三次独立带回才进入对峙。
@@ -2214,7 +2312,9 @@ function talkOther(text){
     if(p.game ? toHim(text,id) : intimate(text,id)){ forceBack("intimate", text); return; }
   }
   var inGame = p.game;
-  p.msgs.push({r:"me", t:text, ts:Date.now()}); saveZj();
+  p.msgs.push({r:"me", t:text, ts:Date.now()});
+  updateRouteRelationshipFromPlayer31(id,text);
+  saveZj();
   cur = { who:"me", beats:[[{t:text}]], i:0, streaming:true };
   renderBox();
   setBusy(true);
@@ -2227,13 +2327,14 @@ function talkOther(text){
     var r = parse(rawOther, o.expr);
     var body = r.body.trim();
     if(!body){ showNote("他没有说出话来。\n再发一次试试。"); return; }
+    trackRouteConfession31(id,body);
     p.expr = r.expr || p.expr;
-    if(!state.date)p.n++;
-    if(p.recoveredPermanent)p.recoveredChatTurns=(Number(p.recoveredChatTurns)||0)+1;
+    if(!state.date||state.date.privateMode)p.n++;
+    if(p.recoveredPermanent)p.recoveredChatTurns=(Number(p.recoveredChatTurns)||0)+(1/3);
     if(jealousy31.stage!=="recovery")addJealousy31(9);
     if(inGame && p.game === inGame){ p.game = null; p.q = ""; }
     var tenRoundNow=false;
-    if(!state.date && p.n >= ZJ_MAX && !p.freed && !p.recoveredPermanent && !state.deleteState.recoveredPermanent){p.full = true;tenRoundNow=true;}
+    if((!state.date||state.date.privateMode) && p.n >= ZJ_MAX && !p.freed && !p.recoveredPermanent && !state.deleteState.recoveredPermanent){p.full = true;tenRoundNow=true;}
     p.msgs.push({r:"o", e:p.expr, t:body, ts:Date.now()});
     p.msgs = p.msgs.slice(-40);
     saveZj();
@@ -2252,7 +2353,7 @@ function talkOther(text){
     if(tenRound && state.zj.on===id && !p.recoveredPermanent && !state.deleteState.recoveredPermanent){
       forceBack("limit","正常路线聊天达到十轮。");return;
     }
-    if(jealousyEvent && state.zj.on===id && !(state.date && state.date.target===id)){triggerJealousyEvent31(id);return;}
+    if(jealousyEvent && state.zj.on===id && !(state.date && !state.date.privateMode && state.date.target===id)){triggerJealousyEvent31(id);return;}
   });
 }
 
@@ -2723,6 +2824,7 @@ function renderAll(){
 state.zj = newZj();
 (function load(){
   state.zj = adoptZj(lsGet("zj"));
+  saveZj(); // 将旧存档迁移出的恋爱状态立即持久化，避免刷新后丢失。
   var savedDate31=lsGet("dateState31");
   if(savedDate31 && DATE_SCENES[savedDate31.scene]){
     var savedParticipants=Array.isArray(savedDate31.participants)&&savedDate31.participants.length?savedDate31.participants:[savedDate31.target];
@@ -2732,7 +2834,7 @@ state.zj = newZj();
       if(!state.date.groupMsgs)state.date.groupMsgs=[];
       if(!state.date.token)state.date.token="legacy_"+Date.now()+"_"+state.date.target;
       saveDateState31();
-      state.zj.on=state.date.activeTarget==="l"?false:state.date.activeTarget;
+      if(!state.date.privateMode)state.zj.on=state.date.activeTarget==="l"?false:state.date.activeTarget;
     }else{try{localStorage.removeItem(LS+"dateState31");}catch(e){}}
   }
   var c = lsGet("chat"); if(c && Array.isArray(c.messages)) state.msgs = c.messages;
@@ -3026,7 +3128,619 @@ try{["social44","social44Cache","social44LastPost","social44LastError","social44
 if(!lsGet("jealousy31")){jealousy31.value=0;jealousy31.stage="normal";jealousy31.eventDone=false;jealousy31.crisisLoveAccepted=false;saveJealousy31();}
 updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
 
+
+/* ===== 群聊重构补丁 4.9.x
+   不改动 PERSONA、ZJ_PERSONA、LC_PERSONA 或任何语感样本。
+   群聊只改变消息呈现和轮次编排；每个角色请求仍只携带自己的私有记忆。 ===== */
+(function installGroupChat31(){
+  var app=$("app"), groupScreen=$("groupChatScreen"), groupMessages=$("groupChatMessages");
+  var groupTyping=$("groupChatTyping"), composerSlot=$("groupChatComposerSlot");
+  var groupPhotoUrls={}, groupPhotoDbPromise=null, groupPhotoSeq=0, groupMessageSeq31=0, pendingGroupQuote31=null;
+  var formHome=$("form").parentNode, attachHome=$("attach").parentNode;
+  var plotAnchor=$("plotChoices");
+  var quotePreview31=document.createElement("div");quotePreview31.id="groupQuotePreview31";quotePreview31.hidden=true;
+  var groupStyle31=document.createElement("style");groupStyle31.textContent=".group-chat-actions{display:flex;gap:12px;padding:1px 3px}.group-chat-actions button{border:0;background:transparent;color:#9298a2;font:inherit;font-size:10px;padding:2px 0}.group-chat-read{font-size:10px;color:#8da0a8;padding:0 3px}.group-chat-quote{padding:6px 8px;margin-bottom:6px;border-left:3px solid #bbc6d0;background:rgba(120,130,145,.08);border-radius:4px;font-size:11px;color:#7a8490;white-space:pre-wrap}.group-chat-invite{align-self:center;max-width:90%;padding:12px 14px;border:1px solid #e0e4ea;border-radius:12px;background:#fff;color:#4f5864;font-size:13px;line-height:1.55}.group-chat-invite-actions{display:flex;gap:8px;margin-top:10px}.group-chat-invite-actions button{border:1px solid #e0e4ea;border-radius:8px;background:#f7f8fa;color:#4c5664;padding:7px 12px;font:inherit;font-size:12px}.group-chat-invite-actions button.primary{background:#d9f1d2;border-color:#c8e5c0;color:#315b36}.group-chat-quote-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;margin-bottom:7px;border-radius:8px;background:#f4f6f8;color:#66717f;font-size:11px}.group-chat-quote-preview button{border:0;background:transparent;color:#7a8490;font:inherit;font-size:12px}";document.head.appendChild(groupStyle31);
+
+  function isGroupChat31(){
+    return !!(state.date && !state.date.privateMode && Array.isArray(state.date.participants) && state.date.participants.length>1);
+  }
+  function groupNames31(){
+    var ids=state.date&&state.date.participants||[];
+    return ids.map(function(id){return id==="l"?"L":(OTHERS[id]?OTHERS[id].name:id);});
+  }
+  function avatarSource31(id){
+    if(id==="l")return ART.sprites["平静"];
+    if(id==="zj")return ART.zj["平静"];
+    if(id==="lc")return ART.lc["平静"];
+    return "";
+  }
+  function avatarNode31(id){
+    var wrap=document.createElement("div");
+    wrap.className="group-chat-avatar"+(id==="me"?" player":"");
+    if(id==="me"){
+      wrap.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#17191d"/><path d="M4.5 21c.4-4.1 3.2-6.5 7.5-6.5s7.1 2.4 7.5 6.5" fill="#17191d"/></svg>';
+    }else{
+      var im=document.createElement("img");
+      im.alt=(id==="l"?"L":OTHERS[id].name)+"头像";
+      im.src=avatarSource31(id);
+      wrap.appendChild(im);
+    }
+    return wrap;
+  }
+  function openGroupPhotoDb31(){
+    if(groupPhotoDbPromise)return groupPhotoDbPromise;
+    groupPhotoDbPromise=new Promise(function(resolve,reject){
+      if(!window.indexedDB){reject(new Error("当前浏览器不支持图片本地保存"));return;}
+      var req=indexedDB.open("emptyboxload_group_photos_v1",1);
+      req.onupgradeneeded=function(){
+        var db=req.result;
+        if(!db.objectStoreNames.contains("photos"))db.createObjectStore("photos",{keyPath:"id"});
+      };
+      req.onsuccess=function(){resolve(req.result);};
+      req.onerror=function(){reject(req.error||new Error("图片存储打开失败"));};
+    });
+    return groupPhotoDbPromise;
+  }
+  function saveGroupPhoto31(blob){
+    return openGroupPhotoDb31().then(function(db){
+      var id="gp_"+Date.now()+"_"+(++groupPhotoSeq);
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction("photos","readwrite");
+        tx.objectStore("photos").put({id:id,blob:blob,ts:Date.now()});
+        tx.oncomplete=function(){resolve(id);};
+        tx.onerror=function(){reject(tx.error||new Error("图片保存失败"));};
+      });
+    });
+  }
+  function loadGroupPhoto31(id){
+    return openGroupPhotoDb31().then(function(db){
+      return new Promise(function(resolve,reject){
+        var tx=db.transaction("photos","readonly"),req=tx.objectStore("photos").get(id);
+        req.onsuccess=function(){resolve(req.result&&req.result.blob||null);};
+        req.onerror=function(){reject(req.error||new Error("图片读取失败"));};
+      });
+    });
+  }
+  function timeText31(ts){
+    try{return new Date(ts||Date.now()).toLocaleTimeString("zh-CN",{hour:"2-digit",minute:"2-digit",hour12:false});}
+    catch(e){return "";}
+  }
+  function addGroupPhotoToBubble31(bubble,id){
+    if(!id)return;
+    var cached=groupPhotoUrls[id];
+    if(cached){
+      var im=document.createElement("img");im.className="group-chat-photo";im.alt="玩家发送的图片";im.src=cached;bubble.appendChild(im);return;
+    }
+    var placeholder=document.createElement("div");
+    placeholder.className="group-chat-photo-placeholder";
+    placeholder.textContent="图片加载中…";
+    bubble.appendChild(placeholder);
+    loadGroupPhoto31(id).then(function(blob){
+      if(!blob){placeholder.textContent="图片暂时无法读取";return;}
+      var url=URL.createObjectURL(blob);groupPhotoUrls[id]=url;
+      var im=document.createElement("img");im.className="group-chat-photo";im.alt="玩家发送的图片";im.src=url;
+      placeholder.replaceWith(im);
+    }).catch(function(){placeholder.textContent="图片暂时无法读取";});
+  }
+  function ensureGroupMessageIds31(){
+    if(!state.date||!Array.isArray(state.date.groupMsgs))return;
+    var changed=false;state.date.groupMsgs.forEach(function(m,i){
+      if(!m.mid){m.mid="legacy_"+String(m.ts||0)+"_"+i;changed=true;}
+      if(m.speaker==="me"&&!Array.isArray(m.readBy))m.readBy=[];
+    });
+    if(changed)saveDateState31();
+  }
+  function speakerName31(id){return id==="me"?who():id==="sys"?"系统":id==="l"?"L":(OTHERS[id]?OTHERS[id].name:String(id||""));}
+  function findGroupMessage31(mid){return (state.date&&state.date.groupMsgs||[]).find(function(m){return m.mid===mid;})||null;}
+  function quoteSnapshot31(m){if(!m)return null;return {mid:m.mid,speaker:m.speaker,text:m.recalled?"（已撤回）":String(m.text||"（图片）").slice(0,160),photo:!!m.photoId};}
+  function renderGroupQuotePreview31(){
+    quotePreview31.replaceChildren();if(!pendingGroupQuote31){quotePreview31.hidden=true;return;}
+    quotePreview31.hidden=false;quotePreview31.className="group-chat-quote-preview";
+    var label=document.createElement("span");label.textContent="引用 "+speakerName31(pendingGroupQuote31.speaker)+"："+String(pendingGroupQuote31.text||"（图片）").slice(0,90);
+    var cancel=document.createElement("button");cancel.type="button";cancel.textContent="取消";cancel.addEventListener("click",function(){pendingGroupQuote31=null;renderGroupQuotePreview31();});
+    quotePreview31.append(label,cancel);
+  }
+  function markGroupMessagesRead31(id){
+    if(!state.date)return;var changed=false;
+    (state.date.groupMsgs||[]).forEach(function(m){
+      if(m.speaker!=="me"||m.recalled)return;
+      if(!Array.isArray(m.readBy))m.readBy=[];
+      if(m.readBy.indexOf(id)<0){m.readBy.push(id);changed=true;}
+    });
+    if(changed){saveDateState31();renderGroupChat31();}
+  }
+  function renderGroupChat31(){
+    if(!isGroupChat31())return;
+    ensureGroupMessageIds31();groupScreen.setAttribute("aria-hidden","false");
+    $("groupChatMembers").textContent=(state.date.participants.length+1)+" 位成员";
+    var list=Array.isArray(state.date.groupMsgs)?state.date.groupMsgs:[];
+    var frag=document.createDocumentFragment();
+    list.slice(-MAX_KEEP).forEach(function(m){
+      if(m.speaker==="sys"&&m.kind==="invite"){
+        var card=document.createElement("div");card.className="group-chat-invite";
+        card.textContent=m.text||(""+speakerName31(m.inviteFrom)+" 想邀请你单独聊聊。");
+        if(m.inviteStatus==="pending"){
+          var actions=document.createElement("div");actions.className="group-chat-invite-actions";
+          var accept=document.createElement("button");accept.type="button";accept.className="primary";accept.textContent="接受邀请";accept.disabled=!!state.busy;accept.setAttribute("data-group-action","accept-invite");accept.setAttribute("data-mid",m.mid);
+          var reject=document.createElement("button");reject.type="button";reject.textContent="暂时不去";reject.disabled=!!state.busy;reject.setAttribute("data-group-action","reject-invite");reject.setAttribute("data-mid",m.mid);
+          actions.append(accept,reject);card.appendChild(actions);
+        }else if(m.inviteStatus==="accepted"){
+          var accepted=document.createElement("div");accepted.className="group-chat-time";accepted.textContent="已接受";card.appendChild(accepted);
+        }else if(m.inviteStatus==="declined"){
+          var declined=document.createElement("div");declined.className="group-chat-time";declined.textContent="已婉拒";card.appendChild(declined);
+        }
+        frag.appendChild(card);return;
+      }
+      if(m.speaker==="sys"){
+        var sys=document.createElement("div");sys.className="group-chat-system";sys.textContent=m.text||"";frag.appendChild(sys);return;
+      }
+      var id=m.speaker==="me"?"me":m.speaker;
+      if(id!=="me"&&id!=="l"&&!OTHERS[id])return;
+      var row=document.createElement("div");row.className="group-chat-row"+(id==="me"?" me":"");
+      row.appendChild(avatarNode31(id));
+      var content=document.createElement("div");content.className="group-chat-message";
+      if(id!=="me"){
+        var sender=document.createElement("div");sender.className="group-chat-sender";sender.textContent=speakerName31(id);content.appendChild(sender);
+      }
+      var bubble=document.createElement("div");bubble.className="group-chat-bubble";
+      var q=m.quote||null;
+      if(q){var quote=document.createElement("div");quote.className="group-chat-quote";quote.textContent="↪ "+speakerName31(q.speaker)+"："+String(q.text||"").slice(0,160);bubble.appendChild(quote);}
+      if(m.recalled){var recalled=document.createElement("div");recalled.textContent="你撤回了一条消息";recalled.style.color="#9aa1ab";recalled.style.fontStyle="italic";bubble.appendChild(recalled);}
+      else{
+        if(m.photoId)addGroupPhotoToBubble31(bubble,m.photoId);
+        if(m.text){var body=document.createElement("div");body.textContent=m.text;body.style.whiteSpace="pre-wrap";bubble.appendChild(body);}
+      }
+      content.appendChild(bubble);
+      var time=document.createElement("div");time.className="group-chat-time";time.textContent=timeText31(m.ts);content.appendChild(time);
+      var actions=document.createElement("div");actions.className="group-chat-actions";
+      var quoteBtn=document.createElement("button");quoteBtn.type="button";quoteBtn.textContent="引用";quoteBtn.setAttribute("data-group-action","quote");quoteBtn.setAttribute("data-mid",m.mid);actions.appendChild(quoteBtn);
+      if(id==="me"&&!m.recalled){var recall=document.createElement("button");recall.type="button";recall.textContent="撤回";recall.setAttribute("data-group-action","recall");recall.setAttribute("data-mid",m.mid);actions.appendChild(recall);}
+      content.appendChild(actions);
+      if(id==="me"&&Array.isArray(m.readBy)&&m.readBy.length){var read=document.createElement("div");read.className="group-chat-read";read.textContent="已读 "+m.readBy.map(speakerName31).join("、");content.appendChild(read);}
+      row.appendChild(content);frag.appendChild(row);
+    });
+    groupMessages.replaceChildren(frag);renderGroupQuotePreview31();
+    groupTyping.hidden=!state.busy;
+    if(state.busy&&!groupTyping.textContent)groupTyping.textContent="正在输入…";
+    groupMessages.scrollTop=groupMessages.scrollHeight;
+    $("send").disabled=!!state.busy;$("send").textContent=state.busy?"…":"发送";
+    $("groupChatEnd").disabled=!!state.busy;$("groupChatEnd").textContent="回到主聊天";
+    $("input").placeholder="发送消息…";$("photoLabel").title="仅玩家可以发送图片";
+  }
+  function enterGroupChat31(){
+    if(!isGroupChat31())return;
+    app.classList.add("group-chat-mode");
+    groupScreen.setAttribute("aria-hidden","false");
+    // 单人主聊天会隐藏照片入口；切回群聊时重新显示，群聊图片只由玩家发送。
+    $("photoLabel").style.display="";
+    if($("attach").parentNode!==composerSlot)composerSlot.appendChild($("attach"));
+    if($("form").parentNode!==composerSlot)composerSlot.appendChild($("form"));
+    if(quotePreview31.parentNode!==composerSlot)composerSlot.insertBefore(quotePreview31,$("form"));
+    $("dateReturn").hidden=true;
+    renderGroupChat31();
+  }
+  function exitGroupChat31(){
+    app.classList.remove("group-chat-mode");
+    groupScreen.setAttribute("aria-hidden","true");
+    if($("attach").parentNode!==attachHome){
+      if(plotAnchor&&plotAnchor.parentNode===attachHome)attachHome.insertBefore($("attach"),plotAnchor);
+      else attachHome.appendChild($("attach"));
+    }
+    if($("form").parentNode!==formHome)formHome.appendChild($("form"));
+    quotePreview31.remove();quotePreview31.hidden=true;
+    $("input").placeholder="对他说点什么";
+  }
+
+  // 左见与林创的重要记忆分别存放在各自路线数据中；L 的既有记忆保持原样。
+  ["zj","lc"].forEach(function(id){
+    if(!state.zj.c[id])return;
+    if(typeof state.zj.c[id].manualMemory!=="string")state.zj.c[id].manualMemory="";
+  });
+  var oldRefreshSettingsForm31=refreshSettingsForm;
+  refreshSettingsForm=function(){
+    oldRefreshSettingsForm31();
+    if($("setZjManualMemory"))$("setZjManualMemory").value=state.zj.c.zj.manualMemory||"";
+    if($("setLcManualMemory"))$("setLcManualMemory").value=state.zj.c.lc.manualMemory||"";
+  };
+  [["setZjManualMemory","zj"],["setLcManualMemory","lc"]].forEach(function(pair){
+    var el=$(pair[0]);if(!el||el.dataset.groupMemoryBound)return;
+    el.dataset.groupMemoryBound="1";
+    el.addEventListener("input",function(){
+      state.zj.c[pair[1]].manualMemory=String(el.value||"");
+      saveZj();
+    });
+  });
+  var oldBuildOther31=buildOther;
+  buildOther=function(){
+    var id=state.zj.on,req=oldBuildOther31();
+    var memory=id&&state.zj.c[id]?String(state.zj.c[id].manualMemory||"").trim():"";
+    if(memory)req.system.push({type:"text",text:"■ 玩家手动的重要记忆（仅你本人可见）\n"+memory+"\n这些内容只属于你自己的经历与关系；不要读取、推测或引用其他角色的私人记忆。自然记住，不要逐条复述。"});
+    return req;
+  };
+
+  // 群聊保留 300 条本地消息，模型每次只读取最近 60 条，与普通聊天 MAX_KEEP / MAX_SEND 一致。
+  appendDateGroup31=function(speaker,text,expr,addressedTo,extra){
+    if(!state.date)return null;
+    state.date.groupMsgs=Array.isArray(state.date.groupMsgs)?state.date.groupMsgs:[];
+    var msg=Object.assign({mid:"g_"+Date.now()+"_"+(++groupMessageSeq31),speaker:speaker,text:String(text||""),expr:expr||"",addressedTo:addressedTo||"",ts:Date.now()},extra||{});
+    state.date.groupMsgs.push(msg);state.date.groupMsgs=state.date.groupMsgs.slice(-MAX_KEEP);saveDateState31();return msg;
+  };
+
+  // 群聊只改变消息格式，不更改人物人设；去掉旧多人约会中要求写动作描写的格式。
+  var oldDateContext31=dateContext;
+  dateContext=function(){
+    if(state.date&&state.date.privateMode)return "";
+    if(!isGroupChat31())return oldDateContext31();
+    var ids=state.date.participants||[];
+    return "\n\n■ 当前群聊（线上即时通讯，不存在共同的实体场景）\n群聊成员："+dateNames31(ids).join("、")+"。玩家也在群内。所有成员共享同一条消息时间线，能够看到群聊中公开发送的文字和图片；不要把群聊写成多人约会、共同外出或同一地点的动作场景。\n只扮演你自己，不替其他人发言。可以接别人的话、反驳、打趣、争取玩家注意，也可以沉默；不要为了轮流发言强行回应。玩家说‘等一下’‘先停一下’‘暂停’时，必须理解为暂停当前推进，不得忽略或擅自继续剧情。\n是否吃醋、怎么吃醋、是否转移话题，完全由你自己的性格、关系和当前事件决定，不得套用其他角色的反应模板。";
+  };
+
+  // 新群聊开场只显示系统入群提示，不再塞入一段不符合聊天软件形式的剧情旁白。
+  var oldStartGroupDate31=startGroupDate31;
+  startGroupDate31=function(targets){
+    oldStartGroupDate31(targets);
+    if(!isGroupChat31())return;
+    var d=state.date,seed=d.groupMsgs&&d.groupMsgs[0];
+    d.privateMode=false;d.privateInvites=Array.isArray(d.privateInvites)?d.privateInvites:[];
+    if(seed){
+      if(seed.speaker==="l")state.msgs=state.msgs.filter(function(m){return Number(m.ts)!==Number(seed.ts);});
+      else if(state.zj.c[seed.speaker])state.zj.c[seed.speaker].msgs=state.zj.c[seed.speaker].msgs.filter(function(m){return Number(m.ts)!==Number(seed.ts);});
+    }
+    d.groupMsgs=[];d.privateMode=false;d.privateInvites=[];d.privateInviteFrom="";
+    d.activeTarget=d.participants[0];
+    state.zj.on=false;
+    appendDateGroup31("sys",who()+"、"+groupNames31().join("、")+"加入了群聊。");
+    saveChat();saveZj();saveDateState31();
+    enterGroupChat31();renderGroupChat31();
+  };
+
+  function groupTranscript31(){
+    var rows=(state.date.groupMsgs||[]).slice(-MAX_SEND);
+    return rows.map(function(m){
+      var n=speakerName31(m.speaker),to=m.addressedTo?"（主要回应："+(m.addressedTo==="all"?"所有人":m.addressedTo==="l"?"L":(OTHERS[m.addressedTo]?OTHERS[m.addressedTo].name:m.addressedTo))+"）":"";
+      if(m.kind==="invite")return "[消息ID:"+m.mid+"] ["+timeText31(m.ts)+"] 系统：私聊邀请卡（邀请者："+speakerName31(m.inviteFrom)+"；状态："+m.inviteStatus+"）";
+      if(m.speaker==="sys")return "[消息ID:"+m.mid+"] ["+timeText31(m.ts)+"] 系统："+String(m.text||"");
+      var quote=m.quote?"（引用消息ID："+m.quote.mid+"；引用内容："+speakerName31(m.quote.speaker)+"："+String(m.quote.text||"")+"）":"";
+      var body=m.recalled?"（玩家已撤回这条消息，原文不再提供）":String(m.text||"")+(m.photoId?"〔附图〕":"");
+      var read=m.speaker==="me"&&Array.isArray(m.readBy)?"（已读人数："+m.readBy.length+"）":"";
+      return "[消息ID:"+m.mid+"] ["+timeText31(m.ts)+"] "+n+to+quote+read+"："+body;
+    }).join("\n");
+  }
+  function groupModelMessages31(photoB64){
+    var transcript="■ 群聊最近消息（按真实时间顺序；所有人共享同一条时间线）\n"+groupTranscript31()+
+      "\n\n请把全部内容视为同一个连续群聊。消息ID仅用于引用，不是聊天内容。可以回应玩家，也可以接其他角色的话、反驳或插话；不要各说各话。玩家若说‘等一下’‘先停’‘暂停’，先尊重她的暂停，不要继续推进任何场景或亲密动作。没有符合你性格的自然回应时保持沉默。";
+    var content=[];
+    if(photoB64)content.push({type:"image",source:{type:"base64",media_type:"image/jpeg",data:photoB64}});
+    content.push({type:"text",text:transcript});
+    return [{role:"user",content:content}];
+  }
+  function buildGroupCharacterRequest31(id,photoB64){
+    var previousOn=state.zj.on,previousActive=state.date.activeTarget,req;
+    state.date.activeTarget=id;
+    if(id==="l")req=buildInput();
+    else{state.zj.on=id;req=buildOther();}
+    state.zj.on=previousOn;state.date.activeTarget=previousActive;
+    req.messages=groupModelMessages31(photoB64);
+    req.system.push({type:"text",text:
+      "■ 当前群聊输出格式（仅控制聊天呈现，不改变你的人设、语感、经历、判断或行为准则）\n"+
+      "你当前只扮演："+(id==="l"?"L":OTHERS[id].name)+"。你只能以这个角色本人身份发消息；不能替其他人发言、不能写其他人的心理或替玩家行动。\n"+
+      "这是即时通讯群聊，不是视觉小说对话框。只发送聊天文字，不写动作描写、舞台说明、旁白、括号动作或镜头描述。可以自然地接别人话、反驳、吃醋、沉默或争取玩家注意；不要为了轮流发言而强行回复。如果当前没有符合你性格的自然回应，只输出 [[SILENT]]。\n"+
+      "如果要发言，严格使用格式：[[MESSAGE]][表情:从你已有表情列表中选择]\n你的聊天内容[[/MESSAGE]]。只输出一个 MESSAGE 区块；不要输出角色名、解释或额外格式。不要替其他角色说话。\n如果确实想引用群里某条消息，可以在 MESSAGE 内容最前面写 [[QUOTE:消息ID]]，只能引用当前记录里真实存在的消息ID；不引用时不要写。你可以引用其他男主的消息来接话或反驳。\n如果你本人在当前关系和情境下确实想邀请玩家离开群聊、与你单独面对面交谈，可以在 MESSAGE 区块之后单独追加 [[PRIVATE_INVITE]]；这会生成接受/拒绝按钮。只有角色本人真的想邀请时才追加，绝不为了触发功能而邀请。邀请后的地点必须是你自己的既定场景。"});
+    return req;
+  }
+  function appendGroupCharacterReply31(id,raw){
+    raw=String(raw||"").replace(/\[\[INTIMACY_COMPLETE\]\]/g,"").trim();
+    if(!raw||/\[\[SILENT\]\]/i.test(raw))return false;
+    var wantsInvite=/\[\[PRIVATE_INVITE\]\]/i.test(raw);raw=raw.replace(/\[\[PRIVATE_INVITE\]\]/gi,"");
+    var blocks=[],re=/\[\[MESSAGE\]\]([\s\S]*?)\[\[\/MESSAGE\]\]/gi,match;
+    while((match=re.exec(raw)))blocks.push(match[1].trim());
+    if(!blocks.length){raw=raw.replace(/^\s*(左见|林创|L)\s*[：:]\s*/,"");if(raw&&raw.length<1600)blocks=[raw];}
+    var exprs=id==="l"?EXPR:OTHERS[id].expr,added=false;
+    blocks.slice(0,2).forEach(function(block){
+      var quoteMatch=block.match(/^\s*\[\[QUOTE:([A-Za-z0-9_-]+)\]\]/i),quote=null;
+      if(quoteMatch){quote=quoteSnapshot31(findGroupMessage31(quoteMatch[1]));block=block.replace(/^\s*\[\[QUOTE:[A-Za-z0-9_-]+\]\]/i,"").trim();}
+      var parsed=parse(block,exprs),body=String(parsed.body||"").replace(/\*[^*\n]*\*/g,"").trim();if(!body)return;
+      if(id==="l"){
+        state.expr=parsed.expr||state.expr;
+        if(state.deleteState.stage==="repair_pending"&&lExplicitlyRelents31(body))finishPermanentRepair();
+        var restored=saidBack(body);if(restored.length){restored.forEach(setFree);saveZj();}
+      }else{
+        state.zj.c[id].expr=parsed.expr||state.zj.c[id].expr;
+        // 共享的醋意数值只属于 L；只有 L 也在当前群聊中、亲眼看到消息时才更新。
+        if(state.date.participants.indexOf("l")>=0&&jealousy31.stage!=="recovery")addJealousy31(9);
+      }
+      appendDateGroup31(id,body,parsed.expr||"","",quote?{quote:quote}:null);added=true;
+    });
+    if(wantsInvite&&state.date&&state.date.participants.indexOf(id)>=0){
+      state.date.privateInvites=Array.isArray(state.date.privateInvites)?state.date.privateInvites:[];
+      var hasPending=state.date.groupMsgs.some(function(m){return m.kind==="invite"&&m.inviteFrom===id&&m.inviteStatus==="pending";});
+      if(!hasPending){
+        var place=id==="l"?"L 的房间":OTHERS[id].place;
+        appendDateGroup31("sys",speakerName31(id)+" 想邀请你去"+place+"单独聊聊。","","",{kind:"invite",inviteId:"invite_"+Date.now()+"_"+id,inviteFrom:id,inviteStatus:"pending"});added=true;
+      }
+    }
+    if(added)renderGroupChat31();return added;
+  }
+  function askGroupCharacter31(id,photoB64,token){
+    if(!state.date||state.date.token!==token)return Promise.resolve(false);
+    groupTyping.textContent=(id==="l"?"L":OTHERS[id].name)+" 正在输入…";
+    groupTyping.hidden=false;markGroupMessagesRead31(id);
+    var req=buildGroupCharacterRequest31(id,photoB64);
+    return callClaude(req.system,req.messages,{model:photoB64?modelFor("photo"):modelFor("chat")}).then(function(res){
+      if(!state.date||state.date.token!==token)return false;
+      return appendGroupCharacterReply31(id,res.text);
+    });
+  }
+  function sendGroupChat31(){
+    var text=$("input").value.trim(),photo=pending;
+    if((!text&&!photo)||state.busy)return;
+    if(!state.name||!state.key){openIntro();return;}
+    // 群聊不是 L 的单人亲密场景；只有 L 在群内时才更新他自己的醋意状态。
+    if(text&&state.date.participants.indexOf("l")>=0&&!jealousyGate31(text))return;
+    if(!text&&photo)text="（发来一张图片）";
+    var token=state.date.token,photoPromise=photo?saveGroupPhoto31(photo):Promise.resolve("");
+    var b64Promise=photo?toBase64(photo):Promise.resolve("");
+    $("input").value="";autosize();setBusy(true);
+    Promise.all([photoPromise,b64Promise]).then(function(result){
+      if(!state.date||state.date.token!==token)return;
+      var photoId=result[0],photoB64=result[1],addressedTo=inferGroupAddress31(text);
+      state.date.groupMsgs.push({mid:"g_"+Date.now()+"_"+(++groupMessageSeq31),speaker:"me",text:text,photoId:photoId||"",addressedTo:addressedTo,quote:pendingGroupQuote31,readBy:[],ts:Date.now()});
+      pendingGroupQuote31=null;state.date.groupMsgs=state.date.groupMsgs.slice(-MAX_KEEP);
+      if(state.date.participants.indexOf("l")>=0&&/我爱你|我喜欢你|我只喜欢你|我想和你在一起/.test(text))addJealousy31(22);
+      saveDateState31();clearPending();renderGroupChat31();
+      var ids=state.date.participants.slice(),order=shuffleDateOrder31(ids);
+      if(addressedTo!=="all"&&ids.indexOf(addressedTo)>=0)order=[addressedTo].concat(order.filter(function(x){return x!==addressedTo;}));
+      var chain=Promise.resolve();
+      order.forEach(function(id){chain=chain.then(function(){return askGroupCharacter31(id,photoB64,token);});});
+      chain.catch(function(err){
+        if(state.date&&state.date.token===token){
+          appendDateGroup31("sys","消息发送失败："+explain(err));
+          if(err&&(err.status===401||err.status===403)){state.key="";openIntro();}
+        }
+      }).then(function(){
+        if(state.date&&state.date.token===token){setBusy(false);groupTyping.hidden=true;groupTyping.textContent="";renderGroupChat31();}
+      });
+    }).catch(function(err){
+      clearPending();setBusy(false);groupTyping.hidden=true;groupTyping.textContent="";
+      appendDateGroup31("sys","图片处理失败："+explain(err));renderGroupChat31();
+    });
+  }
+
+  // 在表单捕获阶段接管多人约会发送，阻止旧版逐个切换场景的发送逻辑。
+  $("form").addEventListener("submit",function(e){
+    if(!isGroupChat31())return;
+    e.preventDefault();e.stopImmediatePropagation();
+    sendGroupChat31();
+  },true);
+  $("input").addEventListener("keydown",function(e){
+    if(!isGroupChat31()||e.key!=="Enter"||e.shiftKey||e.isComposing)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if($("input").value.trim()||pending)sendGroupChat31();
+  },true);
+  $("groupChatEnd").addEventListener("click",function(){
+    if(!isGroupChat31()||state.busy)return;
+    state.date.privateMode=true;state.date.privateInviteFrom="l";state.date.privateCurrent="l";
+    state.zj.on=false;saveZj();saveDateState31();renderAll();
+  });
+  var groupReturnButton31=$("go-group");
+  function syncPrivateGroupButton31(){
+    var inPrivate=!!(state.date&&state.date.privateMode&&Array.isArray(state.date.participants)&&state.date.participants.length>1);
+    groupReturnButton31.hidden=!inPrivate;
+    groupReturnButton31.textContent="返回群聊";
+    if(inPrivate){$("go-date").hidden=true;$("dateReturn").hidden=true;}
+  }
+  var oldRenderSceneGroup31=renderScene;
+  renderScene=function(){
+    if(state.date&&state.date.privateMode){
+      var keptDate=state.date;state.date=null;
+      try{oldRenderSceneGroup31();}finally{state.date=keptDate;}
+    }else oldRenderSceneGroup31();
+    syncPrivateGroupButton31();
+  };
+  var oldRenderAll31=renderAll;
+  renderAll=function(){
+    if(isGroupChat31()){
+      state.zj.on=false;
+      enterGroupChat31();renderGroupChat31();renderAllDateButtons31();syncPrivateGroupButton31();return;
+    }
+    exitGroupChat31();
+    if(state.date&&state.date.privateMode){
+      var keptDate=state.date;state.date=null;
+      try{oldRenderAll31();}finally{state.date=keptDate;}
+      syncPrivateGroupButton31();return;
+    }
+    oldRenderAll31();syncPrivateGroupButton31();
+  };
+  groupReturnButton31.addEventListener("click",function(){returnToGroupChat31();});
+  // 群聊消息操作：引用、撤回玩家自己的消息，以及接受 / 婉拒私聊邀请。
+  groupMessages.addEventListener("click",function(e){
+    var btn=e.target.closest("button[data-group-action]");if(!btn||!isGroupChat31())return;
+    var action=btn.getAttribute("data-group-action"),mid=btn.getAttribute("data-mid"),msg=findGroupMessage31(mid);
+    if(!msg)return;
+    if(action==="quote"){
+      pendingGroupQuote31=quoteSnapshot31(msg);renderGroupQuotePreview31();$("input").focus();return;
+    }
+    if(action==="recall"){
+      if(msg.speaker!=="me"||msg.recalled)return;
+      msg.recalled=true;msg.text="";msg.photoId="";msg.quote=null;msg.recalledAt=Date.now();saveDateState31();renderGroupChat31();return;
+    }
+    if(action==="accept-invite")respondToGroupInvite31(msg,true);
+    if(action==="reject-invite")respondToGroupInvite31(msg,false);
+  });
+
+  function runGroupReplies31(ids,token){
+    var chain=Promise.resolve();
+    (ids||[]).forEach(function(id){chain=chain.then(function(){return askGroupCharacter31(id,"",token);});});
+    chain.catch(function(err){
+      if(state.date&&state.date.token===token){appendDateGroup31("sys","消息发送失败："+explain(err));if(err&&(err.status===401||err.status===403)){state.key="";openIntro();}}
+    }).then(function(){
+      if(state.date&&state.date.token===token){setBusy(false);groupTyping.hidden=true;groupTyping.textContent="";renderGroupChat31();}
+    });
+  }
+  function respondToGroupInvite31(msg,accepted){
+    if(!isGroupChat31()||state.busy||msg.inviteStatus!=="pending")return;
+    var from=msg.inviteFrom;if(from!=="l"&&!OTHERS[from])return;
+    msg.inviteStatus=accepted?"accepted":"declined";
+    state.date.privateInvites=Array.isArray(state.date.privateInvites)?state.date.privateInvites:[];
+    var event={id:msg.inviteId||msg.mid,from:from,status:accepted?"accepted":"declined",at:Date.now(),returnedAt:null};
+    state.date.privateInvites.push(event);state.date.privateInvites=state.date.privateInvites.slice(-12);
+    appendDateGroup31("sys",accepted?"你接受了"+speakerName31(from)+"的私聊邀请，暂时离开群聊。":"你婉拒了"+speakerName31(from)+"的私聊邀请，仍留在群聊。");
+    if(accepted){
+      state.date.privateMode=true;state.date.privateInviteFrom=from;state.date.privateCurrent=from;
+      state.zj.on=false;saveZj();saveDateState31();
+      if(from==="l"){
+        state.room="卧室";state.cat=null;renderAll();
+      }else{
+        exitGroupChat31();enterPlace(from);
+      }
+      return;
+    }
+    saveDateState31();renderGroupChat31();
+    setBusy(true);groupTyping.textContent="群聊成员正在输入…";groupTyping.hidden=false;
+    runGroupReplies31(state.date.participants.slice(),state.date.token);
+  }
+  function returnToGroupChat31(){
+    if(!state.date||!state.date.privateMode||state.busy)return;
+    var d=state.date,from=d.privateInviteFrom||"";
+    var events=Array.isArray(d.privateInvites)?d.privateInvites:[];
+    for(var i=events.length-1;i>=0;i--){if(events[i].status==="accepted"&&!events[i].returnedAt){events[i].returnedAt=Date.now();break;}}
+    d.privateMode=false;d.privateCurrent="";d.privateInviteFrom="";
+    d.activeTarget=d.participants[0]||d.target;state.zj.on=false;saveZj();
+    appendDateGroup31("sys","你回到了群聊。","","",{kind:"return"});
+    saveDateState31();enterGroupChat31();renderGroupChat31();
+    setBusy(true);groupTyping.textContent="群聊成员正在输入…";groupTyping.hidden=false;
+    runGroupReplies31(d.participants.slice(),d.token);
+  }
+
+  // 旧存档继续兼容；进入旧的多人约会时也使用群聊界面。
+  if(isGroupChat31()){
+    state.zj.on=false;
+    if(!state.date.groupMsgs.length)appendDateGroup31("sys",who()+"、"+groupNames31().join("、")+"加入了群聊。");
+    enterGroupChat31();
+  }else exitGroupChat31();
+  renderAll();
 })();
+
+/* 群聊私聊邀请的可见信息：只传递玩家公开离开/返回群聊的事实，不共享私聊内容。 */
+function groupPrivateAwareness31(id){
+  var d=state&&state.date;if(!d||!Array.isArray(d.privateInvites))return "";
+  // 只有确实在该群聊中的成员才看得到邀请卡和离群事件；未入群角色不能凭空获知。
+  if(!Array.isArray(d.participants)||d.participants.indexOf(id)<0)return "";
+  var events=d.privateInvites.filter(function(e){return e&&e.status==="accepted";}).slice(-4);
+  if(!events.length)return "";
+  var lines=events.map(function(e){
+    var from=e.from==="l"?"L":(OTHERS[e.from]?OTHERS[e.from].name:e.from||"一位群成员");
+    var line="玩家曾接受"+from+"发出的单独聊天邀请，并暂时离开群聊。";
+    if(e.returnedAt)line+="之后她回到了群聊。";
+    return line;
+  });
+  var own=events.filter(function(e){return e.from===id;});
+  var other=events.filter(function(e){return e.from!==id;});
+  var out="■ 群聊中公开发生过的私聊邀请（只提供你有理由知道的事实）\n";
+  if(own.length){
+    out+="你本人曾邀请玩家单独聊天，她接受了。你只根据你和她自己的单人聊天记录记得那次私聊；不要把私人内容带进群聊，也不要向其他角色泄露，除非玩家亲自在群聊公开说出。\n";
+  }
+  if(other.length){
+    out+=lines.join("\n")+"\n你只知道她接受了谁的邀请、离开群聊以及是否回来；你并不知道他们私下说过什么、做过什么。不得假装知道，不得推测具体内容。你是否在意、如何表达、是否避开话题或另找话题，必须完全依据你自己的原作性格、你与玩家的关系和当下语境自然决定；不要求每次都表现嫉妒，也不使用统一反应模板。\n";
+  }
+  return out;
+}
+
+/* ===== 关系状态与私聊连续性修复：只读 PERSONA / ZJ_PERSONA / LC_PERSONA 与原作语感样本 ===== */
+function isRouteConfession31(text){
+  var t=String(text||"").replace(/\s+/g,"");
+  return /我喜欢你|我爱你|想正式向你表白|正式向你表白|建立真正的恋爱关系|想和你在一起|想跟你在一起/.test(t)
+    && /(正式|认真|表白|恋人|恋爱关系|交往|不是玩笑|不是试探|在一起)/.test(t);
+}
+function migrateRouteRelationship31(id,p,legacy){
+  if(!p)return;
+  if(!["single","dating"].includes(p.relationshipStatus))p.relationshipStatus="single";
+  if(!["none","pending","accepted","declined"].includes(p.confessionStatus))p.confessionStatus="none";
+  if(p.relationshipStatus==="dating"||p.confessionStatus==="accepted"){
+    p.relationshipStatus="dating";p.confessionStatus="accepted";return;
+  }
+  if(legacy){
+    var pending=false,accepted=false,declined=false,lastConfession="",lastAt=0,immediateConfessionReply=false;
+    (Array.isArray(p.msgs)?p.msgs:[]).forEach(function(m){
+      if(m.r==="o"&&isRouteConfession31(m.t)){pending=true;accepted=false;declined=false;lastConfession=String(m.t||"");lastAt=Number(m.ts)||0;immediateConfessionReply=true;}
+      else if(pending&&m.r==="me"){
+        var t=String(m.t||"");
+        if(/我不喜欢你|我不爱你|我不想和你(?:在一起|交往)|我不想成为你的恋人|我拒绝(?:你的表白|你|这段关系)|我不能接受(?:你的表白|这份感情|你的感情)|我不能答应(?:你|你的表白)|我不愿意(?:和你在一起|与你交往|接受你的表白)|请你不要再喜欢我|不要再向我表白/.test(t)||(immediateConfessionReply&&/^不愿意[。！!~…]*$/.test(t))){pending=false;declined=true;}
+        else if(/我也喜欢你|我也爱你|我愿意|我答应|我接受你的表白|我想和你在一起|我想跟你在一起|做你的女朋友|好呀|当然愿意/.test(t)||(immediateConfessionReply&&/^好[。！!~…]*$|^嗯[。！!~…]*$/.test(t))){pending=false;accepted=true;}
+        immediateConfessionReply=false;
+      }else if(pending){immediateConfessionReply=false;}
+    });
+    if(accepted){p.relationshipStatus="dating";p.confessionStatus="accepted";p.relationshipSince=lastAt||Date.now();}
+    else if(pending){p.relationshipStatus="single";p.confessionStatus="pending";p.confessionText=lastConfession;p.confessionAt=lastAt;}
+    else if(declined){p.relationshipStatus="single";p.confessionStatus="declined";}
+    else if(Number(p.recoveredChatTurns)>8){p.recoveredChatTurns=Math.min(8,Number(p.recoveredChatTurns)/3);}
+  }
+}
+function trackRouteConfession31(id,body){
+  var p=state.zj&&state.zj.c&&state.zj.c[id];if(!p||!p.recoveredPermanent||p.relationshipStatus==="dating")return;
+  if(p.confessionStatus==="pending"||p.confessionStatus==="declined")return;
+  if(isRouteConfession31(body)){
+    p.confessionStatus="pending";p.confessionText=String(body||"").slice(0,1200);p.confessionAt=Date.now();saveZj();
+  }
+}
+function updateRouteRelationshipFromPlayer31(id,text){
+  var p=state.zj&&state.zj.c&&state.zj.c[id];if(!p||p.relationshipStatus==="dating")return;
+  if(p.confessionStatus!=="pending")return;
+  var t=String(text||"").trim();
+  var msgs=Array.isArray(p.msgs)?p.msgs:[],prev=msgs.length>1?msgs[msgs.length-2]:null;
+  var immediateConfession=!!(prev&&prev.r==="o"&&isRouteConfession31(prev.t));
+  if(/我不喜欢你|我不爱你|我不想和你(?:在一起|交往)|我不想成为你的恋人|我拒绝(?:你的表白|你|这段关系)|我不能接受(?:你的表白|这份感情|你的感情)|我不能答应(?:你|你的表白)|我不愿意(?:和你在一起|与你交往|接受你的表白)|请你不要再喜欢我|不要再向我表白/.test(t)||(immediateConfession&&/^不愿意[。！!~…]*$/.test(t))){
+    p.confessionStatus="declined";p.confessionText="";saveZj();return;
+  }
+  // 犹豫、需要时间或明确暂停都不是拒绝：保留 pending 状态，不重复表白，也不给角色错误记忆。
+  var directSimpleYes=!!(immediateConfession&&(/^好[。！!~…]*$|^嗯[。！!~…]*$/.test(t)));
+  if(/我也喜欢你|我也爱你|我愿意|我答应|我接受你的表白|我想和你在一起|我想跟你在一起|做你的女朋友|当然愿意|好呀/.test(t)||directSimpleYes){
+    p.relationshipStatus="dating";p.confessionStatus="accepted";p.relationshipSince=Date.now();p.confessionText="";saveZj();
+  }
+}
+function routeRelationshipContext31(id,p){
+  if(!p)return "";
+  if(p.relationshipStatus==="dating")return "■ 你们已经确立的关系（持久状态）\n你已经向玩家正式表白，玩家明确接受；你们现在是恋人。这个事实已保存在游戏进度中，不是临时聊天上下文。不要再次表白、不要把关系退回暧昧期或假装不记得。按你自己的性格自然地以恋人身份相处，关系中的情绪、亲密程度和反应仍必须符合你本人。";
+  if(p.confessionStatus==="pending")return "■ 已经提出、尚待回应的心意（持久状态）\n你已经向玩家表达过正式的恋爱心意，玩家还没有明确接受或拒绝。你记得自己说过什么；不要重新表白、不要把它当作第一次，也不要催促。根据她现在真正说的话自然回应，给她空间。";
+  if(p.confessionStatus==="declined")return "■ 之前表达过但未获接受的心意（持久状态）\n你记得自己曾经表达过正式的恋爱心意，而玩家没有接受。不要再次重复同一场表白，也不要假装没发生；尊重她的回应，关系是否变化只能由之后真实的相处推动。";
+  return "■ 当前关系阶段\n你们的路线已经恢复，但尚未正式确立恋人关系。请接续双方真实发生过的对话与互动，循序渐进地发展；不要因为聊天轮数或重新进入房间就突然表白。";
+}
+function resumeOtherConversation31(id){
+  var p=state.zj&&state.zj.c&&state.zj.c[id];if(!p||state.zj.on!==id||!p.msgs.length||p.msgs[p.msgs.length-1].r!=="me"||state.busy)return;
+  var o=OTHERS[id];setBusy(true);waitFor(id);
+  var req=buildOther(),live=liveShow(id,o.expr,function(r){p.expr=r.expr||p.expr;renderScene();});
+  callClaude(req.system,req.messages,{onText:live,model:modelFor("chat")}).then(function(res){
+    var raw=String(res.text||"").replace(/\[\[INTIMACY_COMPLETE\]\]/g,"");var parsed=parse(raw,o.expr),body=String(parsed.body||"").trim();
+    if(!body){showNote("他还没有接上刚才的话，再发一次试试。");return;}
+    trackRouteConfession31(id,body);p.expr=parsed.expr||p.expr;
+    p.msgs.push({r:"o",e:p.expr,t:body,ts:Date.now()});p.msgs=p.msgs.slice(-40);
+    if(p.recoveredPermanent)p.recoveredChatTurns=(Number(p.recoveredChatTurns)||0)+(1/3);
+    saveZj();renderScene();if(live.started)liveDone(body);else showL(body,false,id);
+  }).catch(function(err){showNote(explain(err));if(err&&(err.status===401||err.status===403)){state.key="";openIntro();}}).then(function(){setBusy(false);});
+}
+var buildOtherRelationshipBase31=buildOther;
+buildOther=function(){
+  var req=buildOtherRelationshipBase31(),id=state.zj&&state.zj.on,p=id&&state.zj.c[id];
+  if(id&&p)req.system.push({type:"text",text:routeRelationshipContext31(id,p)});
+  if(typeof groupPrivateAwareness31==="function"){
+    var knowledge=groupPrivateAwareness31(id);
+    if(knowledge)req.system.push({type:"text",text:knowledge});
+  }
+  return req;
+};
+var buildInputRelationshipBase31=buildInput;
+buildInput=function(){
+  var req=buildInputRelationshipBase31();
+  if(typeof groupPrivateAwareness31==="function"){
+    var knowledge=groupPrivateAwareness31("l");
+    if(knowledge)req.system.push({type:"text",text:knowledge});
+  }
+  return req;
+};
+
+})();
+
+
 // 空盒子load：部署到 HTTPS 后可安装到手机主屏幕；直接本地打开 HTML 时不影响原有玩法。
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", function(){
