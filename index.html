@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>空盒子4.9</title>
+<title>空盒子5.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eef3f1">
-<meta name="description" content="空盒子4.9：多人约会、路线保护与角色互动修复。">
+<meta name="description" content="空盒子5.5：群聊、约会入口与多角色图片交互修复。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="空盒子4.9">
+<meta name="apple-mobile-web-app-title" content="空盒子5.5">
 <link rel="apple-touch-icon" href="img/app-icon-192.png">
 <style>
 /* 布局：竖屏优先的视觉小说画面。立绘占满场景，底部是带名字牌的对话框和输入栏。薄荷灰底，紫蓝色只给 L。 */
@@ -996,7 +996,16 @@ function chooseGroupChatMembers31(){
   $("dateChoices").innerHTML=h;
 }
 
-function startDate(target){if(state.zj.on){showNote("请先离开当前地点，再开始约会。");return;}var d=DATE_SCENES[datePickScene];if(!d||d.allowed.indexOf(target)<0)return;if(target!=="l"&&(!state.zj||!state.zj.c[target]))return;if(target!=="l"&&state.zj.c[target].locked){showNote("这条路线目前已被封锁，无法与他约会。");return;}if(target!=="l"&&state.zj.on){showNote("请先离开当前地点，再开始约会。");return;}state.date={scene:datePickScene,target:target,activeTarget:target,participants:[target],groupMsgs:[],turnOrder:[target],previousOutfit:state.wardrobe.outfit,token:"d"+Date.now()+"_"+target};saveDateState31();state.dateEndCount=0;if(datePickScene==="office"){state.wardrobe.outfit="formal";state.wardrobe.locked=true;lsSet("wardrobe",state.wardrobe);}if(target!=="l"){var p=state.zj.c[target],o=OTHERS[target];state.zj.on=target;p.n=0;p.full=false;p.expr=o.first;p.game=null;p.booth=false;var hi=datePickScene==="mall"?(target==="zj"?"*商场里人来人往。左见看向你。*\n想逛哪家？今天听你的。":"*林创看了看商场橱窗，又转向你。*\n……想先去哪边？我陪你。"):(target==="zj"?"*樱花落在肩头。左见笑着看你。*\n今天只陪你，怎么样？":"*林创抬头看了一会儿樱花。*\n这里的光很好看。要不要一起走走？");p.msgs.push({r:"o",e:o.first,t:hi,ts:Date.now()});saveZj();}else{state.room="卧室";state.cat=null;var hi=datePickScene==="office"?"*L 坐在自己的办公桌后，桌上放着学生会文件。看见你，他合上文件，抬眼笑了笑。*\n来了？这里是我的办公室。今天不谈工作也可以。":"*L 看了看周围的景色，随后把注意力放回你身上。*\n今天想和我一起度过，对吧？";state.msgs.push({r:"l",e:"微笑",n:1,s:d.name,t:hi,ts:Date.now()});saveChat();}closeDlg($("dateDlg"));renderScene();renderAll();}
+function archiveSuspendedGroupBeforeNewDate31(){
+  if(!state.date||!state.date.privateMode)return;
+  var old=state.date,ids=Array.isArray(old.participants)?old.participants:[],transcript=dateGroupText31();
+  ids.filter(function(id){return id!=="l"&&OTHERS[id]&&state.zj.c[id];}).forEach(function(id){
+    var p=state.zj.c[id];if(!Array.isArray(p.groupHistory))p.groupHistory=[];
+    p.groupHistory.push({scene:(DATE_SCENES[old.scene]||{}).name||"群聊约会",text:transcript,ts:Date.now()});p.groupHistory=p.groupHistory.slice(-6);
+  });
+  saveZj();state.date=null;saveDateState31();
+}
+function startDate(target){archiveSuspendedGroupBeforeNewDate31();if(state.zj.on){showNote("请先离开当前地点，再开始约会。");return;}var d=DATE_SCENES[datePickScene];if(!d||d.allowed.indexOf(target)<0)return;if(target!=="l"&&(!state.zj||!state.zj.c[target]))return;if(target!=="l"&&state.zj.c[target].locked){showNote("这条路线目前已被封锁，无法与他约会。");return;}if(target!=="l"&&state.zj.on){showNote("请先离开当前地点，再开始约会。");return;}state.date={scene:datePickScene,target:target,activeTarget:target,participants:[target],groupMsgs:[],turnOrder:[target],previousOutfit:state.wardrobe.outfit,token:"d"+Date.now()+"_"+target};saveDateState31();state.dateEndCount=0;if(datePickScene==="office"){state.wardrobe.outfit="formal";state.wardrobe.locked=true;lsSet("wardrobe",state.wardrobe);}if(target!=="l"){var p=state.zj.c[target],o=OTHERS[target];state.zj.on=target;p.n=0;p.full=false;p.expr=o.first;p.game=null;p.booth=false;var hi=datePickScene==="mall"?(target==="zj"?"*商场里人来人往。左见看向你。*\n想逛哪家？今天听你的。":"*林创看了看商场橱窗，又转向你。*\n……想先去哪边？我陪你。"):(target==="zj"?"*樱花落在肩头。左见笑着看你。*\n今天只陪你，怎么样？":"*林创抬头看了一会儿樱花。*\n这里的光很好看。要不要一起走走？");p.msgs.push({r:"o",e:o.first,t:hi,ts:Date.now()});saveZj();}else{state.room="卧室";state.cat=null;var hi=datePickScene==="office"?"*L 坐在自己的办公桌后，桌上放着学生会文件。看见你，他合上文件，抬眼笑了笑。*\n来了？这里是我的办公室。今天不谈工作也可以。":"*L 看了看周围的景色，随后把注意力放回你身上。*\n今天想和我一起度过，对吧？";state.msgs.push({r:"l",e:"微笑",n:1,s:d.name,t:hi,ts:Date.now()});saveChat();}closeDlg($("dateDlg"));renderScene();renderAll();}
 function shuffleDateOrder31(list){
   var a=list.slice();
   for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=a[i];a[i]=a[j];a[j]=v;}
@@ -1014,6 +1023,7 @@ function dateGroupText31(limit){
   }).join("\n");
 }
 function startGroupDate31(targets){
+  archiveSuspendedGroupBeforeNewDate31();
   var d=DATE_SCENES[datePickScene];
   targets=(targets||[]).filter(function(id){return d&&d.allowed.indexOf(id)>=0;});
   if(!d||targets.length<2||targets.length>3){showNote("多人约会需要选择两至三名同行角色。单人约会请选择一名角色。 ");return;}
@@ -1263,11 +1273,11 @@ function renderScene(){
   sendBtn.disabled=!!state.busy||peeking||plotLocked;
   sendBtn.hidden=peeking;
   var activeGroupChatForPhoto=!!(state.date&&!state.date.privateMode&&Array.isArray(state.date.participants)&&state.date.participants.length>1);
-  $("photoLabel").style.display=(o||(groupDateActive&&!activeGroupChatForPhoto))?"none":"";
+  $("photoLabel").style.display=(groupDateActive&&!activeGroupChatForPhoto)?"none":"";
   var g=z.on==="zj"?z.c.zj.game:null;
   input.placeholder=groupDateActive?"对大家说点什么":plotLocked?"请先完成剧情选择":peeking?"你发不出声音":g==="ask"?"问左见一个问题":g==="answer"?"回答左见的问题":o?o.say:"对他说点什么";
   renderPlotChoices();
-  $("go-date").hidden=!!state.date; $("dateReturn").hidden=!state.date;
+  $("go-date").hidden=!!(state.date&&!state.date.privateMode); $("dateReturn").hidden=!state.date||!!state.date.privateMode;
   $("go-date").disabled=false;
 }
 function setExpr(expr){
@@ -2003,7 +2013,7 @@ function send(){
     state.deleteState.fourthCount=0;state.deleteState.pendingResponse=false;saveDeleteState();
   }
   if(state.date && !state.date.privateMode && state.date.participants && state.date.participants.length>1 && text){talkGroupDate31(text);return;}
-  if(state.zj.on){ input.value = ""; autosize(); clearPending(); talkOther(text); return; }
+  if(state.zj.on){ input.value = ""; autosize(); talkOther(text, photo); return; }
   if(!text) text = "（给你看这个）";
   // 不再累计玩家求情次数；等待 L 的明确回应。
   input.value = ""; autosize();
@@ -2029,7 +2039,7 @@ function send(){
   ready.then(function(){ return callClaude(req.system, req.messages, {onText: live, model: photo ? modelFor("photo") : modelFor("chat")}); }).then(function(res){ takeL(res, live); }).catch(function(err){
     showNote(explain(err));
     if(err && (err.status === 401 || err.status === 403)){ state.key = ""; openIntro(); }
-  }).then(function(){ setBusy(false); });
+  }).then(function(){ clearPending(); setBusy(false); });
 }
 
 /* ---------- 去找别人（左见在酒吧，林创在画室） ----------
@@ -2292,9 +2302,11 @@ function buildOther(){
   if(game === "answer") sys.push({type: "text", text: "■ 现在\n你和 " + who() + " 在玩真心话，猜拳是你赢了，你刚才问她：“" + hereState().q + "”她接下来这句话就是她的回答。认真听，接住她说的话，不要拿她的回答开过头的玩笑。之后可以问她要不要再来一局。"});
   return { system: sys, messages: out };
 }
-function talkOther(text){
+function talkOther(text, photo){
   var z = state.zj, id = z.on, o = here(), p = hereState();
-  if(!text) return;
+  photo=photo||null;
+  if(!text&&!photo) return;
+  if(!text)text="（给你看这个）";
   // 群聊私聊邀请后的内容是私密对话；未参与私聊的 L 不会读取或据此增加醋意。
   if((!state.date||!state.date.privateMode)&&/我爱你|我喜欢你|我只喜欢你|我想和你在一起/.test(text)) addJealousy31(22);
   if(p.locked){ showNote("你张了张嘴，却发不出声音。\n他没有往这边看。"); return; }
@@ -2312,7 +2324,7 @@ function talkOther(text){
     if(p.game ? toHim(text,id) : intimate(text,id)){ forceBack("intimate", text); return; }
   }
   var inGame = p.game;
-  p.msgs.push({r:"me", t:text, ts:Date.now()});
+  p.msgs.push({r:"me", t:text+(photo?"　〔照片〕":""), p:photo?1:0, ts:Date.now()});
   updateRouteRelationshipFromPlayer31(id,text);
   saveZj();
   cur = { who:"me", beats:[[{t:text}]], i:0, streaming:true };
@@ -2320,8 +2332,9 @@ function talkOther(text){
   setBusy(true);
   waitFor(id);
   var req = buildOther();
+  var readyPhoto=!photo?Promise.resolve():toBase64(photo).then(function(b64){var last=req.messages[req.messages.length-1];last.content=[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:b64}},{type:"text",text:last.content}];});
   var live = liveShow(id, o.expr, function(r){ p.expr = r.expr || p.expr; renderScene(); });
-  callClaude(req.system, req.messages, {onText: live}).then(function(res){
+  readyPhoto.then(function(){return callClaude(req.system, req.messages, {onText: live, model:photo?modelFor("photo"):modelFor("chat")});}).then(function(res){
     var rawOther=String(res.text||"");
     rawOther=rawOther.replace(/\[\[INTIMACY_COMPLETE\]\]/g,"");
     var r = parse(rawOther, o.expr);
@@ -3288,7 +3301,7 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
       if(m.recalled){var recalled=document.createElement("div");recalled.textContent="你撤回了一条消息";recalled.style.color="#9aa1ab";recalled.style.fontStyle="italic";bubble.appendChild(recalled);}
       else{
         if(m.photoId)addGroupPhotoToBubble31(bubble,m.photoId);
-        if(m.text){var body=document.createElement("div");body.textContent=String(m.text).replace(/\[\[?\/?MESSAGE\]\]?/gi,"").trim();body.style.whiteSpace="pre-wrap";bubble.appendChild(body);}
+        if(m.text){var body=document.createElement("div");body.textContent=String(m.text).replace(/\[\[?\/?MESSAGE\]\]?/gi,"").replace(/\[\[?SILENT\]\]?/gi,"").replace(/\[\[?PRIVATE_INVITE\]\]?/gi,"").trim();body.style.whiteSpace="pre-wrap";bubble.appendChild(body);}
       }
       content.appendChild(bubble);
       var time=document.createElement("div");time.className="group-chat-time";time.textContent=timeText31(m.ts);content.appendChild(time);
@@ -3425,7 +3438,7 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
       "■ 当前群聊输出格式（仅控制聊天呈现，不改变你的人设、语感、经历、判断或行为准则）\n"+
       "你当前只扮演："+(id==="l"?"L":OTHERS[id].name)+"。你只能以这个角色本人身份发消息；不能替其他人发言、不能写其他人的心理或替玩家行动。\n"+
       "这是即时通讯群聊，不是视觉小说对话框。只发送聊天文字，不写动作描写、舞台说明、旁白、括号动作或镜头描述。可以自然地接别人话、反驳、吃醋、沉默或争取玩家注意；不要为了轮流发言而强行回复。如果当前没有符合你性格的自然回应，只输出 [[SILENT]]。\n"+
-      "如果要发言，严格使用格式：[[MESSAGE]][表情:从你已有表情列表中选择]\n你的聊天内容[[/MESSAGE]]。只输出一个 MESSAGE 区块；不要输出角色名、解释或额外格式。不要替其他角色说话。\n如果确实想引用群里某条消息，可以在 MESSAGE 内容最前面写 [[QUOTE:消息ID]]，只能引用当前记录里真实存在的消息ID；不引用时不要写。你可以引用其他男主的消息来接话或反驳。\n如果你本人在当前关系和情境下确实想邀请玩家离开群聊、与你单独面对面交谈，可以在 MESSAGE 区块之后单独追加 [[PRIVATE_INVITE]]；这会生成接受/拒绝按钮。只有角色本人真的想邀请时才追加，绝不为了触发功能而邀请。邀请后的地点必须是你自己的既定场景。"});
+      "如果要发言，严格使用格式：[[MESSAGE]][表情:从你已有表情列表中选择]\n一条自然、简短的聊天消息[[/MESSAGE]]。需要时可以连续输出2至3个独立 MESSAGE 区块，每个区块只表达一个自然的聊天气泡，通常一句话即可；不要把几段话塞进一个区块，不要写长篇独白。不要输出角色名、解释或额外格式。不要替其他角色说话。\n如果确实想引用群里某条消息，可以在 MESSAGE 内容最前面写 [[QUOTE:消息ID]]，只能引用当前记录里真实存在的消息ID；不引用时不要写。你可以引用其他男主的消息来接话或反驳。\n如果你本人在当前关系和情境下确实想邀请玩家离开群聊、与你单独面对面交谈，可以在 MESSAGE 区块之后单独追加 [[PRIVATE_INVITE]]；这会生成接受/拒绝按钮。只有角色本人真的想邀请时才追加，绝不为了触发功能而邀请。邀请后的地点必须是你自己的既定场景。"});
     return req;
   }
   function appendGroupCharacterReply31(id,raw){
@@ -3436,12 +3449,12 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
     var blocks=[],re=/\[\[?MESSAGE\]\]([\s\S]*?)\[\[?\/MESSAGE\]\]?/gi,match;
     while((match=re.exec(raw)))blocks.push(match[1].trim());
     if(!blocks.length){
-      raw=raw.replace(/\[\[?\/?MESSAGE\]\]?/gi,"").trim();
+      raw=raw.replace(/\[\[?\/?MESSAGE\]\]?/gi,"").replace(/\[\[?SILENT\]\]?/gi,"").replace(/\[\[?PRIVATE_INVITE\]\]?/gi,"").trim();
       raw=raw.replace(/^\s*(左见|林创|L)\s*[：:]\s*/,"");
       if(raw&&raw.length<1600)blocks=[raw];
     }
     var exprs=id==="l"?EXPR:OTHERS[id].expr,added=false;
-    blocks.slice(0,2).forEach(function(block){
+    blocks.slice(0,3).forEach(function(block){
       var quoteMatch=block.match(/^\s*\[\[QUOTE:([A-Za-z0-9_-]+)\]\]/i),quote=null;
       if(quoteMatch){quote=quoteSnapshot31(findGroupMessage31(quoteMatch[1]));block=block.replace(/^\s*\[\[QUOTE:[A-Za-z0-9_-]+\]\]/i,"").trim();}
       var parsed=parse(block,exprs),body=String(parsed.body||"").replace(/\*[^*\n]*\*/g,"").trim();if(!body)return;
@@ -3494,9 +3507,13 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
       if(state.date.participants.indexOf("l")>=0&&/我爱你|我喜欢你|我只喜欢你|我想和你在一起/.test(text))addJealousy31(22);
       saveDateState31();clearPending();renderGroupChat31();
       var ids=state.date.participants.slice(),order=shuffleDateOrder31(ids);
-      if(addressedTo!=="all"&&ids.indexOf(addressedTo)>=0)order=[addressedTo].concat(order.filter(function(x){return x!==addressedTo;}));
+      // 群聊不再强制全员轮流报到：通常由一至两位成员自然接话；被明确点名者优先。
+      var responders=[];
+      if(addressedTo!=="all"&&ids.indexOf(addressedTo)>=0)responders.push(addressedTo);
+      order.forEach(function(id){if(responders.indexOf(id)<0&&responders.length<2&&Math.random()<0.72)responders.push(id);});
+      if(!responders.length&&order.length)responders.push(order[0]);
       var chain=Promise.resolve();
-      order.forEach(function(id){chain=chain.then(function(){return askGroupCharacter31(id,photoB64,token);});});
+      responders.forEach(function(id,index){chain=chain.then(function(){return new Promise(function(resolve){setTimeout(resolve,index===0?250:650+Math.floor(Math.random()*650));}).then(function(){return askGroupCharacter31(id,photoB64,token);});});});
       chain.catch(function(err){
         if(state.date&&state.date.token===token){
           appendDateGroup31("sys","消息发送失败："+explain(err));
@@ -3532,7 +3549,7 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
     var inPrivate=!!(state.date&&state.date.privateMode&&Array.isArray(state.date.participants)&&state.date.participants.length>1);
     groupReturnButton31.hidden=!inPrivate;
     groupReturnButton31.textContent="返回群聊";
-    if(inPrivate){$("go-date").hidden=true;$("dateReturn").hidden=true;}
+    if(inPrivate){$("go-date").hidden=false;$("dateReturn").hidden=true;}
   }
   var oldRenderSceneGroup31=renderScene;
   renderScene=function(){
@@ -3574,8 +3591,9 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
   });
 
   function runGroupReplies31(ids,token){
+    var candidates=shuffleDateOrder31((ids||[]).slice()),responders=candidates.slice(0,Math.min(candidates.length,Math.random()<0.35?1:2));
     var chain=Promise.resolve();
-    (ids||[]).forEach(function(id){chain=chain.then(function(){return askGroupCharacter31(id,"",token);});});
+    responders.forEach(function(id,index){chain=chain.then(function(){return new Promise(function(resolve){setTimeout(resolve,index===0?350:700+Math.floor(Math.random()*700));}).then(function(){return askGroupCharacter31(id,"",token);});});});
     chain.catch(function(err){
       if(state.date&&state.date.token===token){appendDateGroup31("sys","消息发送失败："+explain(err));if(err&&(err.status===401||err.status===403)){state.key="";openIntro();}}
     }).then(function(){
