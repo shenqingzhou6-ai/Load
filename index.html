@@ -2789,16 +2789,16 @@ intro.addEventListener("cancel", function(e){ e.preventDefault(); });
 var hist = $("history");
 $("openHistory").addEventListener("click", function(){
   var list = $("historyList"); list.textContent = "";
-  var historyTarget55=state.date&&state.date.privateMode?state.date.privateCurrent:(state.date&&state.date.participants&&state.date.participants.length===1?state.date.target:null);
+  // 记录来源必须跟随“当前实际显示的聊天场景”，不能优先读取上一次私聊邀请留下的 privateCurrent。
+  // 群聊界面显示群聊时间线；其他角色房间以 state.zj.on 为准；没有进入其他角色房间时就是 L 的主聊天。
   var msgs;
-  if(state.date&&state.date.participants&&state.date.participants.length>1&&!state.date.privateMode){
+  if(typeof isGroupChat31 === "function" && isGroupChat31()){
     msgs=(state.date.groupMsgs||[]).map(function(m){return {r:m.speaker==="me"?"me":m.speaker==="l"?"l":"o",t:(m.speaker==="me"?"":m.speaker==="l"?"L：":(OTHERS[m.speaker]?OTHERS[m.speaker].name+"：":""))+String(m.text||""),e:m.expr,group:true};});
-  }else if(historyTarget55==="l" || (!historyTarget55&&!state.zj.on)){
-    msgs=state.msgs.length?state.msgs:[greeting()];
-  }else if(historyTarget55==="zj"||historyTarget55==="lc"){
-    msgs=state.zj.c[historyTarget55].msgs||[];
+  }else if(state.zj && (state.zj.on==="zj"||state.zj.on==="lc")){
+    msgs=state.zj.c[state.zj.on].msgs||[];
   }else{
-    msgs=state.zj.on?hereState().msgs:(state.msgs.length?state.msgs:[greeting()]);
+    // 包括从群聊接受 L 的私聊邀请后回到 L 房间的情况；不使用可能过期的 privateCurrent。
+    msgs=state.msgs.length?state.msgs:[greeting()];
   }
   msgs.forEach(function(m){
     var el = document.createElement("div");
