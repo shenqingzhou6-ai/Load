@@ -3288,7 +3288,7 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
       if(m.recalled){var recalled=document.createElement("div");recalled.textContent="你撤回了一条消息";recalled.style.color="#9aa1ab";recalled.style.fontStyle="italic";bubble.appendChild(recalled);}
       else{
         if(m.photoId)addGroupPhotoToBubble31(bubble,m.photoId);
-        if(m.text){var body=document.createElement("div");body.textContent=m.text;body.style.whiteSpace="pre-wrap";bubble.appendChild(body);}
+        if(m.text){var body=document.createElement("div");body.textContent=String(m.text).replace(/\[\[?\/?MESSAGE\]\]?/gi,"").trim();body.style.whiteSpace="pre-wrap";bubble.appendChild(body);}
       }
       content.appendChild(bubble);
       var time=document.createElement("div");time.className="group-chat-time";time.textContent=timeText31(m.ts);content.appendChild(time);
@@ -3432,9 +3432,14 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
     raw=String(raw||"").replace(/\[\[INTIMACY_COMPLETE\]\]/g,"").trim();
     if(!raw||/\[\[SILENT\]\]/i.test(raw))return false;
     var wantsInvite=/\[\[PRIVATE_INVITE\]\]/i.test(raw);raw=raw.replace(/\[\[PRIVATE_INVITE\]\]/gi,"");
-    var blocks=[],re=/\[\[MESSAGE\]\]([\s\S]*?)\[\[\/MESSAGE\]\]/gi,match;
+    // 容错解析群聊包装标签：模型偶尔会把结束标签输出成 [/MESSAGE]，而不是 [[/MESSAGE]]。
+    var blocks=[],re=/\[\[?MESSAGE\]\]([\s\S]*?)\[\[?\/MESSAGE\]\]?/gi,match;
     while((match=re.exec(raw)))blocks.push(match[1].trim());
-    if(!blocks.length){raw=raw.replace(/^\s*(左见|林创|L)\s*[：:]\s*/,"");if(raw&&raw.length<1600)blocks=[raw];}
+    if(!blocks.length){
+      raw=raw.replace(/\[\[?\/?MESSAGE\]\]?/gi,"").trim();
+      raw=raw.replace(/^\s*(左见|林创|L)\s*[：:]\s*/,"");
+      if(raw&&raw.length<1600)blocks=[raw];
+    }
     var exprs=id==="l"?EXPR:OTHERS[id].expr,added=false;
     blocks.slice(0,2).forEach(function(block){
       var quoteMatch=block.match(/^\s*\[\[QUOTE:([A-Za-z0-9_-]+)\]\]/i),quote=null;
