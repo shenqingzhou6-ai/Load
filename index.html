@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>空盒子5.5</title>
+<title>空盒子5.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eef3f1">
-<meta name="description" content="空盒子5.5：群聊、约会入口与多角色图片交互修复。">
+<meta name="description" content="空盒子5.6：固定三人群聊与场景记录隔离修复。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="空盒子5.5">
+<meta name="apple-mobile-web-app-title" content="空盒子5.6">
 <link rel="apple-touch-icon" href="img/app-icon-192.png">
 <style>
 /* 布局：竖屏优先的视觉小说画面。立绘占满场景，底部是带名字牌的对话框和输入栏。薄荷灰底，紫蓝色只给 L。 */
@@ -362,7 +362,6 @@ html.eb-locked #ebPasswordGate{display:flex}
     <button class="side" id="go-lc" type="button">去画室</button>
     <button class="side" id="go-date" type="button">约会</button>
     <button class="side" id="dateReturn" type="button" hidden>结束约会 / 返回</button>
-    <button class="side" id="go-group" type="button" hidden>返回群聊</button>
     <button class="side" id="hair" type="button" hidden>编头发</button>
     <button class="side" id="game" type="button" hidden>真心话</button>
   </div>
@@ -390,7 +389,7 @@ html.eb-locked #ebPasswordGate{display:flex}
         <div class="group-chat-title">群聊</div>
         <div class="group-chat-members" id="groupChatMembers">4 位成员</div>
       </div>
-      <button type="button" class="group-chat-end" id="groupChatEnd">结束约会</button>
+      <div style="display:flex;gap:7px;align-items:center"><button type="button" class="group-chat-end" id="groupChatClear">清空</button><button type="button" class="group-chat-end" id="groupChatEnd">回到主聊天</button></div>
     </header>
     <div class="group-chat-messages" id="groupChatMessages" role="log" aria-live="polite"></div>
     <div class="group-chat-typing" id="groupChatTyping" hidden></div>
@@ -963,12 +962,13 @@ function lSpriteSet(){ensureWardrobeDay();return (ART.lOutfits&&ART.lOutfits[sta
 var DATE_SCENES={office:{name:"L 的私人办公室",bg:"img/date_office.png",allowed:["l"],context:"你现在在 L 本人的私人办公室。这是 L 作为学生会会长专属并日常使用的办公室，不是校长、老师或其他人的办公室。L 清楚这是自己的办公室。这里可以处理学生会事务、看文件、在会客区聊天或独处。校园场景强制穿校服。"},sakura:{name:"樱花树林",bg:"img/date_sakura.png",allowed:["l","zj","lc"],context:"你们在贵族学院校园的樱花树林。行为符合户外散步、赏花、聊天、拍照、长椅休息等情境；不要安排睡觉、洗澡等不符合场景的行为。"},mall:{name:"商场",bg:"img/date_mall.png",allowed:["l","zj","lc"],context:"你们在商场。行为符合逛店、购物、试衣、用餐、看电影、买饮料或公共休息区短暂休息等情境。商场不是卧室，不可以说要在这里睡觉。"}};
 var datePickScene=null;
 function saveDateState31(){try{if(state.date)lsSet("dateState31",state.date);else localStorage.removeItem(LS+"dateState31");}catch(e){}}
-function openDatePicker(){datePickScene=null;$("dateTitle").textContent="选择互动方式";$("dateTip").textContent="可以去和一位男主单独约会，也可以创建三个人共同参与的群聊。";$("dateChoices").innerHTML='<button class="ghost" data-scene="office">办公室 · 单人约会</button><button class="ghost" data-scene="sakura">樱花树林 · 单人约会</button><button class="ghost" data-scene="mall">商场 · 单人约会</button><button class="ghost" type="button" data-open-group>创建群聊</button>';openDlg($("dateDlg"));}
+function openDatePicker(){datePickScene=null;$("dateTitle").textContent="约会";$("dateTip").textContent="选择你想进入的聊天场景。";var hasGroup=!!(lsGet("groupChatState55")||(state.date&&state.date.participants&&state.date.participants.length>1));var h='<button class="ghost" type="button" data-single-mode>单独约会</button><button class="ghost" type="button" data-open-fixed-group>'+(hasGroup?"返回群聊":"群聊（L、林创、左见）")+'</button><button class="ghost" type="button" id="dateCancelInner">取消</button>';$("dateChoices").innerHTML=h;openDlg($("dateDlg"));}
+function chooseSingleDateMode55(){datePickScene=null;$("dateTitle").textContent="单独约会 · 选择地点";$("dateTip").textContent="先选择约会地点，再选择一位男主。";$("dateChoices").innerHTML='<button class="ghost" data-scene="office">L 的私人办公室</button><button class="ghost" data-scene="sakura">樱花树林</button><button class="ghost" data-scene="mall">商场</button><button class="ghost" type="button" data-date-back>返回</button>';}
 function chooseDateScene(scene){
   var d=DATE_SCENES[scene];if(!d)return;
   datePickScene=scene;
   $("dateTitle").textContent=d.name+" · 选择约会对象";
-  $("dateTip").textContent="玩家本人始终参加。请选择一位男主进行单人约会；需要群聊时，请返回并选择“创建群聊”。";
+  $("dateTip").textContent="玩家本人始终参加。请选择一位男主进行单人约会；群聊可以从“约会”入口直接进入。";
   var choices=[{id:"l",name:"L"},{id:"zj",name:"左见"},{id:"lc",name:"林创"}].filter(function(x){return d.allowed.indexOf(x.id)>=0;});
   var h='<div style="width:100%;display:grid;gap:12px">';
   h+='<p class="tip">选择一位约会对象</p>';
@@ -1214,7 +1214,10 @@ $("dateCancel").addEventListener("click",function(){closeDlg($("dateDlg"));});
 $("dateChoices").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   if(b.dataset.scene){chooseDateScene(b.dataset.scene);return;}
-  if(b.hasAttribute("data-open-group")){chooseGroupChatMembers31();return;}
+  if(b.hasAttribute("data-single-mode")){chooseSingleDateMode55();return;}
+  if(b.hasAttribute("data-open-fixed-group")){openFixedGroupChat55();return;}
+  if(b.hasAttribute("data-return-fixed-group")){restoreFixedGroupChat55();return;}
+  if(b.id==="dateCancelInner"){closeDlg($("dateDlg"));return;}
   if(b.hasAttribute("data-date-back")){openDatePicker();return;}
   if(b.hasAttribute("data-start-single")){
     var single=$("dateChoices").querySelector("input[data-date-target]:checked");
@@ -2786,9 +2789,17 @@ intro.addEventListener("cancel", function(e){ e.preventDefault(); });
 var hist = $("history");
 $("openHistory").addEventListener("click", function(){
   var list = $("historyList"); list.textContent = "";
-  var msgs = state.date && state.date.participants && state.date.participants.length>1
-    ? state.date.groupMsgs.map(function(m){return {r:m.speaker==="me"?"me":m.speaker==="l"?"l":"o",t:(m.speaker==="me"?"":m.speaker==="l"?"L：":(OTHERS[m.speaker]?OTHERS[m.speaker].name+"：":""))+String(m.text||""),e:m.expr,group:true};})
-    : state.zj.on ? hereState().msgs : (state.msgs.length ? state.msgs : [greeting()]);
+  var historyTarget55=state.date&&state.date.privateMode?state.date.privateCurrent:(state.date&&state.date.participants&&state.date.participants.length===1?state.date.target:null);
+  var msgs;
+  if(state.date&&state.date.participants&&state.date.participants.length>1&&!state.date.privateMode){
+    msgs=(state.date.groupMsgs||[]).map(function(m){return {r:m.speaker==="me"?"me":m.speaker==="l"?"l":"o",t:(m.speaker==="me"?"":m.speaker==="l"?"L：":(OTHERS[m.speaker]?OTHERS[m.speaker].name+"：":""))+String(m.text||""),e:m.expr,group:true};});
+  }else if(historyTarget55==="l" || (!historyTarget55&&!state.zj.on)){
+    msgs=state.msgs.length?state.msgs:[greeting()];
+  }else if(historyTarget55==="zj"||historyTarget55==="lc"){
+    msgs=state.zj.c[historyTarget55].msgs||[];
+  }else{
+    msgs=state.zj.on?hereState().msgs:(state.msgs.length?state.msgs:[greeting()]);
+  }
   msgs.forEach(function(m){
     var el = document.createElement("div");
     if(m.r === "ev"){
@@ -3265,7 +3276,7 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
   function renderGroupChat31(){
     if(!isGroupChat31())return;
     ensureGroupMessageIds31();groupScreen.setAttribute("aria-hidden","false");
-    $("groupChatMembers").textContent=(state.date.participants.length+1)+" 位成员";
+    $("groupChatMembers").textContent="玩家、L、林创、左见";
     var list=Array.isArray(state.date.groupMsgs)?state.date.groupMsgs:[];
     var frag=document.createDocumentFragment();
     list.slice(-MAX_KEEP).forEach(function(m){
@@ -3544,11 +3555,16 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
     state.date.privateMode=true;state.date.privateInviteFrom="l";state.date.privateCurrent="l";
     state.zj.on=false;saveZj();saveDateState31();renderAll();
   });
-  var groupReturnButton31=$("go-group");
+  $("groupChatClear").addEventListener("click",function(){
+    if(!isGroupChat31()||state.busy)return;
+    if(!window.confirm("清空当前群聊的全部消息？三个男主各自的主聊天、单独约会和人物记忆不会受影响。"))return;
+    state.date.groupMsgs=[];state.date.privateInvites=[];state.date.privateInviteFrom="";state.date.privateCurrent="";pendingGroupQuote31=null;
+    appendDateGroup31("sys",who()+"清空了群聊记录，新的聊天从现在开始。");
+    saveDateState31();renderGroupChat31();
+  });
+  var groupReturnButton31=null;
   function syncPrivateGroupButton31(){
     var inPrivate=!!(state.date&&state.date.privateMode&&Array.isArray(state.date.participants)&&state.date.participants.length>1);
-    groupReturnButton31.hidden=!inPrivate;
-    groupReturnButton31.textContent="返回群聊";
     if(inPrivate){$("go-date").hidden=false;$("dateReturn").hidden=true;}
   }
   var oldRenderSceneGroup31=renderScene;
@@ -3573,7 +3589,6 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
     }
     oldRenderAll31();syncPrivateGroupButton31();
   };
-  groupReturnButton31.addEventListener("click",function(){returnToGroupChat31();});
   // 群聊消息操作：引用、撤回玩家自己的消息，以及接受 / 婉拒私聊邀请。
   groupMessages.addEventListener("click",function(e){
     var btn=e.target.closest("button[data-group-action]");if(!btn||!isGroupChat31())return;
@@ -3644,6 +3659,30 @@ updateJealousyUI31();updateIntimacyCounts31();installIntimacyManual44();
   renderAll();
 })();
 
+/* 5.6：固定三人群聊、场景记录隔离与约会入口整理。 */
+var groupChatState55=lsGet("groupChatState55");
+if(state.date&&Array.isArray(state.date.participants)&&state.date.participants.length>1){groupChatState55=state.date;lsSet("groupChatState55",groupChatState55);}
+var saveDateState55Base=saveDateState31;
+saveDateState31=function(){saveDateState55Base();if(state.date&&Array.isArray(state.date.participants)&&state.date.participants.length>1){groupChatState55=state.date;lsSet("groupChatState55",groupChatState55);}};
+var startDate55Base=startDate;
+startDate=function(target){if(state.date&&Array.isArray(state.date.participants)&&state.date.participants.length>1){groupChatState55=state.date;lsSet("groupChatState55",groupChatState55);}startDate55Base(target);};
+function restoreFixedGroupChat55(){
+  var saved=lsGet("groupChatState55")||groupChatState55;
+  if(!saved){openFixedGroupChat55();return;}
+  if(state.busy){showNote("等当前消息发送完成后再切换。 ");return;}
+  state.date=saved;state.date.participants=["l","zj","lc"];state.date.target="l";state.date.activeTarget="l";state.date.privateMode=false;state.date.privateCurrent="";state.date.privateInviteFrom="";
+  state.zj.on=false;saveZj();saveDateState31();closeDlg($("dateDlg"));renderAll();
+}
+function openFixedGroupChat55(){
+  if(state.busy){showNote("等当前消息发送完成后再切换。 ");return;}
+  var saved=lsGet("groupChatState55")||groupChatState55;
+  if(saved){restoreFixedGroupChat55();return;}
+  datePickScene="sakura";
+  var locks={zj:!!state.zj.c.zj.locked,lc:!!state.zj.c.lc.locked};
+  state.zj.c.zj.locked=false;state.zj.c.lc.locked=false;
+  try{startGroupDate31(["l","zj","lc"]);}finally{state.zj.c.zj.locked=locks.zj;state.zj.c.lc.locked=locks.lc;saveZj();}
+  if(state.date&&state.date.participants&&state.date.participants.length>1){state.date.participants=["l","zj","lc"];state.date.target="l";state.date.activeTarget="l";state.date.privateMode=false;saveDateState31();renderAll();}
+}
 /* 群聊私聊邀请的可见信息：只传递玩家公开离开/返回群聊的事实，不共享私聊内容。 */
 function groupPrivateAwareness31(id){
   var d=state&&state.date;if(!d||!Array.isArray(d.privateInvites))return "";
