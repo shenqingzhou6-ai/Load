@@ -1971,6 +1971,14 @@ function explain(err){
 
 
 
+// 清理临时特殊画面状态；避免聊天流式回调因缺失函数而中断。
+var specialUntil = 0;
+function clearSpecial(){
+  var wait = specialUntil - Date.now();
+  if(wait <= 0){ state.special = null; return; }
+  var was = state.special;
+  setTimeout(function(){ if(state.special === was){ state.special = null; renderScene(); } }, wait);
+}
 function liveL(){return liveShow("l",EXPR,function(p){if(p.near!==undefined)state.near=p.near;if(p.scene)state.room=p.scene;if(p.outfit)setOutfit(p.outfit);else if(wantOutfit&&wantOutfit!=="任意")setOutfit(wantOutfit);state.cat=p.cat;clearSpecial();setExpr(p.expr||state.expr);});}
 function takeL(res, live, groupMaxLines){
   var rawL=String(res.text||"");
