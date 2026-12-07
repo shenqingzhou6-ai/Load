@@ -2741,6 +2741,7 @@ $("app").addEventListener("click", function(e){
 
 /* ---------- 自动长期记忆：定期整理较早的对话，并在每次请求时注入 ---------- */
 var SKIN = {}, SIZE = {};
+var GOT = {};   // 已成功加载的图片资源缓存；必须在首次 renderScene() 前初始化
 var SKIN_WHO = [["l", "L"], ["zj", "左见"], ["lc", "林创"]];
 var skinDb = null;
 function openSkinDb(done){
