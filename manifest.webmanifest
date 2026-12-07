@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "空盒子4.5",
-  "short_name": "空盒子4.5",
-  "description": "空盒子4.5 · 源代码融合更新版（保留4.5剧情与路线系统）",
+  "name": "空盒子 · 源代码融合版",
+  "short_name": "空盒子",
+  "description": "以解密后的源代码为底稿，融合约会、群聊、删除玩法、音乐和设置。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
