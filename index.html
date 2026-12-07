@@ -850,6 +850,8 @@ function modelFor(kind){
 }
 var DEFAULT_SETTINGS = { modelMode:"deepseek-v4-pro", customModel:"", imageModel:"deepseek-flash", manualMemory:"", intimacy:"balanced", initiative:"balanced", length:"balanced" };
 var DEFAULT_DELETE = { stage:"none", firstReason:"simple", routeEligibility:{zj:false,lc:false}, privateMemory:"", fourthCount:0, postResetTurns:{zj:0,lc:0}, routeReason:"", lastDeleteAt:0, pendingResponse:false, recoveredPermanent:false, repairCount:0 };
+var FORMAT_BASIC = "■ 写法提醒（每次都照这个来）\n动作和神态单独成行，整行用一对星号包住，比如：*他低下头。* 说出口的话单独成行，不加星号。一行里不要既有动作又有台词。前面聊天记录里的回复如果写得走样了，不要跟着学，按这里来。";
+var FORMAT_NOTE = "\n\n" + FORMAT_BASIC + "\n大多数回复都要有动作和神态，和台词交替着写，不要连着好几次只说话。";
 var state = { msgs: [], name: "", key: "", auto: "", upto: 0, modelMode:"deepseek-v4-pro", customModel:"", imageModel:"deepseek-flash", manualMemory:"", settings:DEFAULT_SETTINGS, deleteState:null, events:{tenComplete:{zj:false,lc:false}}, plotChoice:null, prison:{active:false,trust:0,trustThreshold:null,trustEarned:false,task:null,taskComplete:[false,false,false],specialTaskComplete:false,preExistingRoutes:null}, near: false, expr: "平静", room: "卧室", cat: null, guest: null, outfit: "制服", date:null, dateEndCount:0, touch: {head:0, face:0, body:0}, busy: false, zj: null };
 var cur = { who: "l", beats: [], i: 0, streaming: false };
 
@@ -1725,13 +1727,13 @@ function buildInput(){
     (state.deleteState && state.deleteState.privateMemory ? "\n\n■ L 私有记忆（普通聊天删除无法触及；不要整段展示或逐条复述。若删除事件已重置、路线已恢复，或玩家回到卧室，你必须记得这些事实，并可根据当前对话自然地追问、吃醋或回应；不得装作完全不知道。）\n" + state.deleteState.privateMemory : "") +
     settingsContext() + intimacy31Context() + dateContext() + deletePromptContext() + "" +
     "\n\n■ 现在\n" + who() + " 那边的时间是 " + now + "。" +
-    lockedNote() + pleaNote() + roomNote() + "\n\n■ 当前服装："+(state.outfit||"制服")+"。没有明确换装请求时，不要无故切换。" + outfitNote() + touchNote() + catNote(recent) + (typeof senseNote === "function" ? senseNote() : "") +
+    lockedNote() + pleaNote() + roomNote() + outfitNote() + touchNote() + catNote(recent) + (typeof senseNote === "function" ? senseNote() : "") +
     "\n\n■ 角色连续性与格式稳定（补充规则，不覆盖原作人设和语感样本）\n" +
     "\n\n■ 对其他男主的醋意与挽留（必须结合当轮触发）\n" +
     "当她说想去酒吧找左见、去画室找林创、想见他们或想和他们单独相处时，绝不能像普通朋友一样直接爽快同意，也不能毫无反应地放行。L知道自己是她的恋人，敏感、自卑、占有欲强，应该先出现真实而克制的醋意：停顿、追问原因、试图留她在身边、提出再陪自己一会儿、靠近或轻声挽留。玩家坚持要去时，不得封锁按钮或强迫她留下，但L应带着明显的不情愿、失落或醋意让她去。她从其他男主处回来时，必须阅读最近的实际对话并针对具体内容表现醋意，不能只说空泛的‘我吃醋了’，也不能若无其事。不要把吃醋演成暴力、威胁或无条件服从。"+
     "\n\n■ 角色连续性与格式稳定（补充规则，不覆盖原作人设和语感样本）\n" +
     "始终只按当前扮演角色的原作性格、经历、说话习惯和关系边界回应；不要借用其他角色的口吻，不要突然改变称呼、态度或亲密程度，不要凭空添加原作没有依据的经历、设定或承诺。根据她这一轮真正说的话自然回应，不要机械重复上一轮的动作、句式或情绪。动作描写用独立一行的 *动作* 格式，台词与动作分开；不要把星号、表情/距离/场景控制标签或内部状态说明当作正文。若不确定某个细节，宁可自然地询问或承认不确定，也不要编造。" +
-    "\n对话里括号括起来的整段旁白，是刚刚发生的事和你当时的状态，不是她说的话：照着它来反应，不要复述它。";
+    "\n对话里括号括起来的整段旁白，是刚刚发生的事和你当时的状态，不是她说的话：照着它来反应，不要复述它。" + FORMAT_NOTE;
   return {
     // 设定很长而且每次都一样，标成可缓存，省使用者的费用
     system: [
@@ -1991,7 +1993,7 @@ function takeL(res, live, groupMaxLines){
   if(!body){ showNote("他没有说出话来。\n再发一次试试。"); return; }
   if(p.near !== undefined) state.near = p.near;
   if(p.scene) state.room = p.scene;
-  if(p.outfit)setOutfit(p.outfit);else if(wantOutfit&&wantOutfit!=="任意")setOutfit(wantOutfit);else {var actionOutfit=outfitInActs(p.body);if(actionOutfit)setOutfit(actionOutfit);}wantOutfit=null;
+  if(p.outfit)setOutfit(p.outfit);else if(wantOutfit&&wantOutfit!=="任意")setOutfit(wantOutfit);wantOutfit=null;
   state.cat=p.cat;clearSpecial();setExpr(p.expr||state.expr);
   var mine={r:"l",e:p.expr||state.expr,n:state.near?1:0,s:state.room,w:state.outfit||"制服",t:body,ts:Date.now()};
   if(state.cat) mine.c = state.cat;
