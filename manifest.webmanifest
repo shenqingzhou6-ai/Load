@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "空盒子4.8",
-  "short_name": "空盒子4.8",
-  "description": "空盒子4.8 · 路线对峙与删除事件修复版",
+  "name": "空盒子4.5",
+  "short_name": "空盒子4.5",
+  "description": "空盒子4.5 · 源代码融合更新版（保留4.5剧情与路线系统）",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",
