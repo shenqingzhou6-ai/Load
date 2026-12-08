@@ -1,5 +1,5 @@
 /* 空盒子聊天 PWA 缓存。每次发布递增 CACHE_NAME，激活时清理旧缓存。 */
-const CACHE_NAME = "emptybox-chat-20261208-v2";
+const CACHE_NAME = "emptybox-chat-20261208-v3-storage-migration";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -158,7 +158,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || request.method !== "GET") return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(new Request(request, { cache: "no-store" })).then(response => {
       if (response && response.ok) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
