@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "空盒子 · 源代码融合版",
-  "short_name": "空盒子",
-  "description": "以解密后的源代码为底稿，融合约会、群聊、删除玩法、音乐和设置。",
+  "name": "空盒子聊天",
+  "short_name": "空盒子聊天",
+  "description": "保留原版核心玩法，新增约会、群聊、音乐播放器、设置和删除剧情。",
   "lang": "zh-CN",
   "start_url": "./index.html",
   "scope": "./",

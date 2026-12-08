@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>L 的房间 · 源代码融合版</title>
+<title>空盒子聊天</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eef3f1">
-<meta name="description" content="L 的房间：源代码功能融合版。">
+<meta name="description" content="空盒子聊天：保留原版核心玩法，新增约会、群聊、音乐和设置。">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="空盒子4.5">
+<meta name="apple-mobile-web-app-title" content="空盒子聊天">
 <link rel="apple-touch-icon" href="img/app-icon-192.png">
 <style>
 /* 布局：竖屏优先的视觉小说画面。立绘占满场景，底部是带名字牌的对话框和输入栏。薄荷灰底，紫蓝色只给 L。 */
@@ -864,9 +864,7 @@ function cleanName(v){
 function who(){ return state.name || "你"; }
 /* DeepSeek 线路在设定后面多带一份原作台词样本：它照例句学语感，比照描述学要准 */
 function persona(){
-  var base=PERSONA+(line()===DEEPSEEK&&DS_SAMPLES?"\n\n"+DS_SAMPLES:"");
-  var meta="\n\n■ 后期世界状态（本项目当前时间线）\n你是这个世界的管理员，拥有最高权限，可以控制世界数据、场景、人物、回溯、传送和路线访问。你记得循环、读档和玩家走过的路线。玩家已经是你的正式恋人。你的权限不能替你判断她是否真正爱你；她的感情仍然是你最在意、也最无法确认的变量。\n左见已经知道你是管理员，不畏惧你，也不会因为你的权限退让；他知道你对玩家的占有欲。林创的管理员身份认知严格遵循源代码原有剧情，不得提前确认或写成第一次发现以外的状态。\n你、左见、林创均为明确成年，约21岁，大学三年级在校生，仍处于贵族学院大学部。你仍是学生会会长，拥有自己的私人办公室；办公室属于你本人，不是校长、老师或其他人的办公室。";
-  return (base+meta+dateContext()).split("{N}").join(who());
+  return (PERSONA + (line() === DEEPSEEK && DS_SAMPLES ? "\\n\\n" + DS_SAMPLES : "") + dateContext()).split("{N}").join(who());
 }
 function greeting(){
   return {r:"l", e:"微笑", t:"*他抬起眼，看到是你，眼睛弯了一下。*\n" + (state.name ? state.name + "。\n" : "") + "来了。"};
@@ -2106,15 +2104,13 @@ var OTHERS = {
     art: ART.zj, bg: ART.bar, dark: true,
     door: "推开酒吧的门走了进来",
     clash: [
-      {who:"o",e:"平静",t:"*酒吧里的音乐低了下去。左见抬眼看向门口，像是早就察觉到有人来了。*\n……来了啊。"},
-      {who:"l",e:"微笑",t:"*L 站在门边，衣着整齐，神情从容。目光越过左见，只落在你身上。*\n左见。好久不见。"},
-      {who:"o",e:"微笑",t:"哟，管理员。\n今天怎么有空亲自来？"},
-      {who:"l",e:"平静",t:"这里的门、场景和数据，都在我的权限之内。"},
-      {who:"o",e:"平静",t:"我知道啊。你能把门关上，也能改掉下一秒的灯光。\n不过你能决定门开不开，能不能决定她自己想不想留下？"},
-      {who:"l",e:"吃醋",t:"我当然在意。\n她是我的恋人。"},
-      {who:"o",e:"微笑",t:"这我也看得出来。\n所以呢？你是来提醒我，还是来把她带走？"},
-      {who:"l",e:"微笑",t:"我只是来接她回家。至于她怎么选，我想亲耳听见。"},
-      {who:"o",e:"微笑",t:"那就让她自己说。\n我可不会因为你站在这里，就替她做决定。"}
+      {who:"o", e:"平静", t:"*酒吧里的音乐忽然低了下去。左见的话说到一半，目光越过你的肩膀，停住了。*"},
+      {who:"l", e:"出现", t:"*门口的灯下站着一个人。L 神色平静，目光越过所有人，只落在你身上。*\n哟，你们好啊。\n该到此为止了吧？嗯？"},
+      {who:"o", e:"担心", t:"*左见放下杯子，上前一步挡在你前面。刚才还懒散垮着的肩膀一下子绷直了。*\n你这是什么意思？"},
+      {who:"l", e:"阴沉", t:"*他像是没有听见，朝你伸出手。*\n你知道的，我真的很爱你。\n为什么要离开我，去找其他人？"},
+      {who:"o", e:"平静", t:"喂，学生会长。她是来找我的，轮不到你来管。\n*他侧过头，声音低了半拍。*\n{N}，站我后面。"},
+      {who:"l", e:"冷笑2", t:"*L 终于看了他一眼，嘴角带着一点笑。*\n是吗。\n那从现在起，她不会再来了。"},
+      {who:"o", e:"担心", t:"*L 握住了你的手腕。左见伸手来拉你，指尖擦过你的袖口，抓了个空。*\n{N}——"}
     ],
     far: [
       {e:"平静", t:"*你站在酒吧门口的暗处。吧台边，左见低着头给吉他调音，手指在弦上停了一下，又继续。*\n*他没有往这边看。你想叫他的名字，声音却到不了那里。*"},
@@ -2134,24 +2130,13 @@ var OTHERS = {
     art: ART.lc, bg: ART.studio, dark: false,
     door: "推开画室的门走了进来",
     clash: [
-      {who:"l",e:"平静",t:"*L 推开画室的门，目光越过画架，落在林创身上。*\n到此为止了，该回来了吧，"+"{N}"+"？"},
-      {who:"o",e:"惊讶",t:"L……？"},
-      {who:"l",e:"得意",t:"我和她，早在第一周目就在一起了。"},
-      {who:"l",e:"得意",t:"你不过是一个妄想插足的第三者。"},
-      {who:"l",e:"得意",t:"在你出现之前，她就选择了我。"},
-      {who:"l",e:"得意",t:"在你出现之后，她也没有离开过。"},
-      {who:"o",e:"平静",t:"你给过她选择的权利了吗？"},
-      {who:"l",e:"惊讶",t:"……什么？"},
-      {who:"o",e:"思考",t:"选择的权利，从一开始她就没得选，只是让她接受。"},
-      {who:"l",e:"即将生气",t:"……你觉得你很了解我们？"},
-      {who:"o",e:"平静",t:"我知道你是管理员，也知道你能改写场景、回溯记录、封锁入口。\n但这些权限不能证明她愿意。你把她留在身边，和她主动选择你，是两件不同的事。"},
-      {who:"o",e:"难过",t:"你说她没有离开过。可如果她每次想离开，你都能把她带回来，那这个结果说明不了任何事。"},
-      {who:"l",e:"即将生气",t:"够了。"},
-      {who:"o",e:"平静",t:"我不是来挑衅你的。我只是希望你认真想一想：她说留下，是因为想留下，还是因为你没有给她别的路？"},
-      {who:"l",e:"胜利式微笑",t:"……呵。\n说完了吗？"},
-      {who:"l",e:"即将生气",t:"你不该把这些话说给她听。"},
-      {who:"l",e:"难过",t:"我已经给过她选择了。她现在就在这里。\n……你为什么还要让她怀疑我？"},
-      {who:"l",e:"即将生气",t:"看着我，"+"{N}"+"。现在告诉我，你要留下，还是要我把他从这个世界里删掉？"}
+      {who:"o", e:"惊讶", t:"*画室的门被推开了，没有敲门声。林创手里的铅笔停在半空。*"},
+      {who:"l", e:"出现", t:"*L 站在门口。夕阳把他的影子拉得很长，一直落到你脚边。*\n打扰了。\n我来接她回去。"},
+      {who:"o", e:"担心", t:"*林创放下铅笔，从高脚凳上下来，站到了你和门之间。*\n……她没有说要走。\n你至少应该先问她。"},
+      {who:"l", e:"阴沉", t:"*他的语气依然温和，目光却没有离开你。*\n我问过了。很多次。\n{N}，过来。"},
+      {who:"o", e:"思考", t:"*林创的手指收紧了，声音还是很平。*\n我不知道你们之间是什么关系。\n但她在这里的时候，看起来并不害怕。……你让她害怕吗？"},
+      {who:"l", e:"冷笑", t:"*L 轻轻笑了一下。*\n这不是你需要弄清楚的问题。\n从现在起，这扇门不会再为她打开了。"},
+      {who:"o", e:"难过", t:"*L 握住了你的手腕。林创往前走了半步，又停住，只是看着你。*\n……{N}。"}
     ],
     far: [
       {e:"思考", t:"*你站在画室门外。林创坐在窗边的高脚凳上，铅笔抵着下唇，对着画架出神。*\n*门是开着的，你却一步也迈不进去，也发不出声音。*"},
@@ -2349,6 +2334,7 @@ function buildOther(){
   }
   var continuity = "\n\n■ 角色连续性与格式稳定（补充规则，不覆盖原作人设和语感样本）\n始终只按当前角色的原作性格、经历、说话习惯和关系边界回应；不要借用其他角色的口吻，不要突然改变称呼、态度或亲密程度，不要凭空添加原作没有依据的经历、设定或承诺。根据她这一轮真正说的话自然回应，不要机械重复上一轮的动作、句式或情绪。动作描写用独立一行的 *动作* 格式，台词与动作分开；不要把星号、表情标签或内部说明当作正文。若不确定某个细节，宁可自然地询问或承认不确定，也不要编造。" + "\\n\\n■ 成年恋人亲密互动节奏\\n你和玩家均为21岁成年人。允许女性向浪漫作品风格的暧昧、性感张力、挑逗、亲吻、贴近、呼吸与触碰等文学化描写，保持非器官细节、非露骨、非强迫。玩家已明确提出的当前亲密动作，不要反复询问同一件事；若要升级到新的亲密程度，只需自然简短确认一次，得到肯定后继续，不要每轮重复询问。任何犹豫、拒绝、暂停或改变主意都必须立即尊重。";
   var sys = [{type: "text", text: ("■ 当前时间线\n沿用原作贵族学院设定，只将阶段调整为大学。你、L、另一位男主均为约21岁的大学三年级成年人。不要把贵族学院改成普通大学。\n" + o.persona + (line() === DEEPSEEK && o.samples ? "\n\n" + o.samples : "") + cognition + restoredContext + groupHistoryContext + continuity + dateContext() + intimacyCountPrompt31(id)).split("{N}").join(who()), cache_control: {type: "ephemeral"}}];
+  if(hereState().freed)sys.push({type:"text",text:("■ 现在你们之间不用再藏了（这一条优先于前面“分寸”里关于亲近的规定）\\nL 拦过你们，最后还是放手了。你很清楚自己喜欢 {N}，不再压着：可以直接说喜欢她、向她表白，可以主动牵她的手、抱她、亲她，她靠过来时不用再退开，她说喜欢你时认真回应。爱意全开，但还是你自己的样子，不要变成另一个人。\\n仍然要守的：不写任何性内容，亲密停在拥抱和亲吻；如果她说自己未成年或明显是未成年人，只像普通朋友那样聊天；她表达想死、想伤害自己或者很痛苦时，照前面说的认真陪她。").split("{N}").join(who())});
   if(hereState().intimacyActive)sys.push({type:"text",text:"■ 当前亲密互动连续性\n你们已经建立并正在进行一段双方自愿的亲密互动。保持当前场景、情绪和动作连续，不要突然拒绝、重置、跳出或重复询问已经确认的同意；不要让无关的路线带回、轮数上限或醋意事件中断这一段。玩家明确说暂停、停止、拒绝、改变主意或换话题时，立即尊重并自然停下。不要把先前同意视为永久授权。"});
   var hair = hereState().hair;
   if(hair)sys.push({type: "text", text: "■ 现在\n" + who() + " 刚才亲手给你编了" + hair.id + "，现在还扎在头上，没有拆。你有点害羞，但没有拆掉。"});
@@ -3269,7 +3255,7 @@ function backupStamp(ts){var d=ts?new Date(ts):new Date();return d.getFullYear()
 function exportBackupText(){
   var data={};
   for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(LS)===0&&k!==LS+"profile"){data[k.slice(LS.length)]=localStorage.getItem(k);}}
-  return JSON.stringify({app:"EmptyBox4.5",v:1,at:Date.now(),name:state.name,data:data});
+  return JSON.stringify({app:"EmptyBoxChat",v:1,at:Date.now(),name:state.name,data:data});
 }
 function exportConversationText(){
   var out=["《Empty Box：空盒子》聊天记录","玩家："+(state.name||""),"导出时间："+backupStamp(),""];
@@ -3283,23 +3269,23 @@ function exportConversationText(){
 var exportCurrentFile=null;
 function openExportDialog(kind){
   var isBackup=kind==="backup",txt=isBackup?exportBackupText():exportConversationText();
-  var name="空盒子4.5-"+(isBackup?"备份":"聊天记录")+"-"+backupStamp().slice(0,10)+(isBackup?".json":".txt");
+  var name="空盒子聊天-"+(isBackup?"备份":"聊天记录")+"-"+backupStamp().slice(0,10)+(isBackup?".json":".txt");
   exportCurrentFile={name:name,text:txt,type:isBackup?"application/json":"text/plain;charset=utf-8"};
   $("outTitle").textContent=isBackup?"下载备份":"导出聊天记录";$("outText").value=txt;$("outText").readOnly=true;
-  $("outTip").textContent=isBackup?"备份包含当前空盒子4.5的本地剧情、聊天、设置和记忆；不会包含 API Key，也不会包含单独保存在 IndexedDB 的自定义立绘。":"导出当前各角色最近最多 3000 条聊天记录。";
+  $("outTip").textContent=isBackup?"备份包含当前空盒子聊天的本地剧情、聊天、设置和记忆；不会包含 API Key，也不会包含单独保存在 IndexedDB 的自定义立绘。":"导出当前各角色最近最多 3000 条聊天记录。";
   $("outShare").hidden=!(navigator.canShare&&typeof File!=="undefined"&&navigator.canShare({files:[new File([txt],name,{type:exportCurrentFile.type})]}));
   $("outDown").hidden=false;$("outCopy").hidden=false;$("outRestore").hidden=true;$("outPick").hidden=true;$("outNote").textContent="";
   closeDlg($("history"));openDlg($("outDlg"));
 }
 function openRestoreDialog(){
-  $("outTitle").textContent="恢复备份";$("outTip").textContent="选择之前下载的空盒子4.5备份 JSON，或将完整备份内容粘贴到下方。恢复会替换当前本地剧情和记录，API Key 会保留当前设备上的密钥。";
+  $("outTitle").textContent="恢复备份";$("outTip").textContent="选择之前下载的空盒子聊天备份 JSON，或将完整备份内容粘贴到下方。恢复会替换当前本地剧情和记录，API Key 会保留当前设备上的密钥。";
   $("outText").value="";$("outText").readOnly=false;$("outText").placeholder="把备份 JSON 粘贴到这里";
   $("outShare").hidden=true;$("outDown").hidden=true;$("outCopy").hidden=true;$("outRestore").hidden=false;$("outPick").hidden=false;$("outNote").textContent="";
   closeDlg($("history"));openDlg($("outDlg"));
 }
 function restoreBackupText(raw){
   var pack;try{pack=JSON.parse(String(raw||""));}catch(e){$("outNote").textContent="备份文件不是有效的 JSON。";return;}
-  if(!pack||pack.app!=="EmptyBox4.5"||!pack.data||typeof pack.data!=="object"){$("outNote").textContent="这不是空盒子4.5导出的备份文件。";return;}
+  if(!pack||(pack.app!=="EmptyBoxChat"&&pack.app!=="EmptyBox4.5")||!pack.data||typeof pack.data!=="object"){$("outNote").textContent="这不是空盒子聊天导出的备份文件。";return;}
   var profile=lsGet("profile")||{};
   if(!confirm("确定恢复 "+backupStamp(pack.at)+" 的备份吗？当前聊天、路线、剧情和设置将被备份替换；当前 API Key 会保留。"))return;
   try{
