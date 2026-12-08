@@ -1437,7 +1437,7 @@ function wipeAll(){
   state.room = "卧室"; state.outfit = "制服"; state.special = null; state.cat = null; state.touch = {head:0, face:0, body:0};
   state.zj = newZj();
   SIZE = {};
-  try{ ["chat","auto","profile","zj","touch","skinSize"].forEach(function(k){ localStorage.removeItem(LS + k); }); }catch(e){}
+  try{ ["chat","auto","autoRetry","profile","zj","touch","skinSize"].forEach(function(k){ localStorage.removeItem(LS + k); }); }catch(e){}
   ["l","zj","lc"].forEach(function(id){ dropSkin(id); });
   renderAll();
   openIntro();
@@ -2690,8 +2690,11 @@ var REMEMBER_AT = 40;   // 还没整理过的消息攒到这么多条就整理�
 var KEEP_RECENT = 10;   // 最近这几条先不整理，留到下一次
 var AUTO_MAX = 6000;
 var remembering = false;
+// 自动记忆请求失败后持久化冷却，避免每次聊天结束都重复调用 Flash。
+var REMEMBER_RETRY_DELAY = 30 * 60 * 1000;
+var rememberRetryAfter = Number(lsGet("autoRetry") || 0);
 function maybeRemember(){
-  if(remembering || !state.key) return;
+  if(remembering || !state.key || Date.now() < rememberRetryAfter) return;
   var fresh = state.msgs.filter(function(m){ return (m.ts || 0) > state.upto && m.r !== "ev"; });
   if(fresh.length < REMEMBER_AT) return;
   var batch = fresh.slice(0, fresh.length - KEEP_RECENT);
@@ -2718,7 +2721,7 @@ function maybeRemember(){
   remembering = true;
   callClaude(rules, [{role: "user", content: ask}], {model: line().memory, maxTokens: 2500, noThink: true}).then(function(res){
     var t = String(res.text || "").trim();
-    if(!t || res.truncated) return;
+    if(!t || res.truncated) throw new Error("自动记忆返回为空或内容被截断");
     if(state.auto !== before) return;   // 整理期间被清空过：这次不写
     if(t !== "无"){
       // 整理的模型偶尔会把旧的一大片丢掉：新清单比旧的少了三成以上，就保留旧的，只把新多出来的接在后面
@@ -2729,7 +2732,14 @@ function maybeRemember(){
     }
     state.upto = last;
     saveAuto();
-  }).catch(function(){}).then(function(){ remembering = false; });
+    // 成功整理后清除失败冷却；下一批新内容达到门槛时再正常整理。
+    rememberRetryAfter = 0;
+    lsSet("autoRetry", 0);
+  }).catch(function(){
+    // 失败时保留原记忆进度，但至少冷却 30 分钟，避免每条消息都重复扣费。
+    rememberRetryAfter = Date.now() + REMEMBER_RETRY_DELAY;
+    lsSet("autoRetry", rememberRetryAfter);
+  }).then(function(){ remembering = false; });
 }
 
 function autosize(){
@@ -3399,7 +3409,7 @@ $("setAutoMemory31").addEventListener("input",function(){state.auto=this.value;s
 $("setManualMemory31").addEventListener("input",function(){featureSettings31.manualMemory=this.value;saveFeatureSettings31();});
 $("setZjManualMemory31").addEventListener("input",function(){featureSettings31.manualMemoryZj=this.value;saveFeatureSettings31();});
 $("setLcManualMemory31").addEventListener("input",function(){featureSettings31.manualMemoryLc=this.value;saveFeatureSettings31();});
-$("clearAutoMemory31").addEventListener("click",function(){state.auto="";state.upto=0;saveAuto();$("setAutoMemory31").value="";});
+$("clearAutoMemory31").addEventListener("click",function(){state.auto="";state.upto=0;rememberRetryAfter=0;lsSet("autoRetry",0);saveAuto();$("setAutoMemory31").value="";});
 $("setModelMode31").addEventListener("change",function(){$("setCustomModel31").disabled=this.value!=="custom";});
 $("listModels31").addEventListener("click",function(){
   var key=String($("setApiKey31").value||state.key||"").trim();
