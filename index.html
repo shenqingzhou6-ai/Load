@@ -1469,7 +1469,7 @@ function outfitNote(){
 function liveL(){
   return liveShow("l", EXPR, function(p){
     if(p.near !== undefined) state.near = p.near;
-    if(p.scene) state.room = p.scene;
+    if(p.scene && p.scene !== state.room){ state.room = p.scene; renderScene(); }
     if(p.outfit) setOutfit(p.outfit);
     else if(wantOutfit && wantOutfit !== "任意") setOutfit(wantOutfit);
     state.cat = p.cat; clearSpecial();
@@ -1487,6 +1487,7 @@ function takeL(res, live){
   wantOutfit = null;
   state.cat = p.cat; clearSpecial();
   setExpr(p.expr || state.expr);
+  renderScene(); // 最终解析结果再刷新一次，确保回复末尾才出现的场景标签也生效
   var mine = {r:"l", e:p.expr || state.expr, n:state.near ? 1 : 0, s:state.room, w:state.outfit, t:body, ts:Date.now()};
   if(state.cat) mine.c = state.cat;
   state.msgs.push(mine);

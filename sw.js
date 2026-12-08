@@ -1,5 +1,5 @@
 /* 空盒子聊天 PWA 缓存。每次发布递增 CACHE_NAME，激活时清理旧缓存。 */
-const CACHE_NAME = "emptybox-chat-20261208-v3-storage-migration";
+const CACHE_NAME = "emptybox-chat-20261209-v1-room-api-fix";
 const APP_FILES = [
   "./",
   "./index.html",
