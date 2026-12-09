@@ -600,7 +600,25 @@ var LC_PERSONA = "请扮演《Empty Box：空盒子》中的林创，用中文�
 
 var MAX_KEEP = 3000;  // 保存的消息条数上限（L、左见、林创各自）
 var MAX_SEND = 60;    // 每次发给模型的最近消息条数
-var LS = "emptyboxload:";
+/* 存档兼容：作者原前缀仍为 lsolo:。若同一浏览器里只剩 4.5 的 emptyboxload:，
+   仅把缺失的同名键复制到 lsolo:；绝不覆盖已有 lsolo:，也绝不删除旧键。 */
+(function preserveLegacySavePrefix(){
+  var legacy = "emptyboxload:", current = "lsolo:", keys = [], i, key, target, value;
+  try{
+    for(i = 0; i < localStorage.length; i++){
+      key = localStorage.key(i);
+      if(key && key.indexOf(legacy) === 0) keys.push(key);
+    }
+    for(i = 0; i < keys.length; i++){
+      key = keys[i];
+      target = current + key.slice(legacy.length);
+      if(localStorage.getItem(target) !== null) continue;
+      value = localStorage.getItem(key);
+      if(value !== null) localStorage.setItem(target, value);
+    }
+  }catch(e){ /* 存储不可用或空间不足时，不影响游戏原有加载流程 */ }
+})();
+var LS = "lsolo:";
 /* 两条线路。模型固定，不让使用者选；走哪条线路看填的 key 是哪家的。
    DeepSeek 提供和 Claude 同一种格式的接口，所以人设、记忆、酒吧和画室的逻辑全部共用。 */
 var CLAUDE   = { name:"Claude",   api:"https://api.anthropic.com/v1/messages",
