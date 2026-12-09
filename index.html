@@ -600,25 +600,7 @@ var LC_PERSONA = "请扮演《Empty Box：空盒子》中的林创，用中文�
 
 var MAX_KEEP = 3000;  // 保存的消息条数上限（L、左见、林创各自）
 var MAX_SEND = 60;    // 每次发给模型的最近消息条数
-/* 存档兼容：作者原前缀仍为 lsolo:。若同一浏览器里只剩 4.5 的 emptyboxload:，
-   仅把缺失的同名键复制到 lsolo:；绝不覆盖已有 lsolo:，也绝不删除旧键。 */
-(function preserveLegacySavePrefix(){
-  var legacy = "emptyboxload:", current = "lsolo:", keys = [], i, key, target, value;
-  try{
-    for(i = 0; i < localStorage.length; i++){
-      key = localStorage.key(i);
-      if(key && key.indexOf(legacy) === 0) keys.push(key);
-    }
-    for(i = 0; i < keys.length; i++){
-      key = keys[i];
-      target = current + key.slice(legacy.length);
-      if(localStorage.getItem(target) !== null) continue;
-      value = localStorage.getItem(key);
-      if(value !== null) localStorage.setItem(target, value);
-    }
-  }catch(e){ /* 存储不可用或空间不足时，不影响游戏原有加载流程 */ }
-})();
-var LS = "lsolo:";
+var LS = "emptyboxload:";
 /* 两条线路。模型固定，不让使用者选；走哪条线路看填的 key 是哪家的。
    DeepSeek 提供和 Claude 同一种格式的接口，所以人设、记忆、酒吧和画室的逻辑全部共用。 */
 var CLAUDE   = { name:"Claude",   api:"https://api.anthropic.com/v1/messages",
@@ -653,7 +635,7 @@ function saveChat(){
   while(!lsSet("chat", {messages: state.msgs.slice(-keep)}) && keep > 100) keep = Math.floor(keep / 2);
   if(state.msgs.length > keep) state.msgs = state.msgs.slice(-keep);
 }
-function saveAuto(){ lsSet("auto", {text: state.auto, upto: state.upto}); }
+function saveAuto(){ return lsSet("auto", {text: state.auto, upto: state.upto}); }
 function saveProfile(){ lsSet("profile", {name: state.name, key: state.key}); }
 
 /* ---------- 场景 ---------- */
@@ -1253,7 +1235,7 @@ function wipeAll(){
   state.room = "卧室"; state.outfit = "制服"; state.special = null; state.cat = null; state.touch = {head:0, face:0, body:0};
   state.zj = newZj();
   SIZE = {};
-  try{ ["chat","auto","profile","zj","touch","skinSize"].forEach(function(k){ localStorage.removeItem(LS + k); }); }catch(e){}
+  try{ ["chat","auto","autoFreshStartV1","autoRetryAt","profile","zj","touch","skinSize"].forEach(function(k){ localStorage.removeItem(LS + k); }); }catch(e){}
   ["l","zj","lc"].forEach(function(id){ dropSkin(id); });
   renderAll();
   openIntro();
@@ -2502,12 +2484,15 @@ $("closeSkin").addEventListener("click", function(){ closeDlg(skinDlg); });
 loadSkins(function(){ if(Object.keys(SKIN).length) renderScene(); });
 
 /* ---------- 自动记忆：聊得够多时，把较早的对话整理成“他自己记住的事” ---------- */
-var REMEMBER_AT = 40;   // 还没整理过的消息攒到这么多条就整理一次
+var REMEMBER_AT = 40;   // 新消息累计到阈值后整理一次
 var KEEP_RECENT = 10;   // 最近这几条先不整理，留到下一次
 var AUTO_MAX = 6000;
+var REMEMBER_RETRY_WAIT = 10 * 60 * 1000; // 失败后冷却 10 分钟，避免每条消息重复扣费
 var remembering = false;
+function rememberRetryAt(){ return Number(lsGet("autoRetryAt")) || 0; }
+function setRememberRetryAt(v){ lsSet("autoRetryAt", v || 0); }
 function maybeRemember(){
-  if(remembering || !state.key) return;
+  if(remembering || !state.key || Date.now() < rememberRetryAt()) return;
   var fresh = state.msgs.filter(function(m){ return (m.ts || 0) > state.upto && m.r !== "ev"; });
   if(fresh.length < REMEMBER_AT) return;
   var batch = fresh.slice(0, fresh.length - KEEP_RECENT);
@@ -2534,7 +2519,7 @@ function maybeRemember(){
   remembering = true;
   callClaude(rules, [{role: "user", content: ask}], {model: line().memory, maxTokens: 2500, noThink: true}).then(function(res){
     var t = String(res.text || "").trim();
-    if(!t || res.truncated) return;
+    if(!t || res.truncated) throw new Error("记忆模型返回空内容或输出被截断");
     if(state.auto !== before) return;   // 整理期间被清空过：这次不写
     if(t !== "无"){
       // 整理的模型偶尔会把旧的一大片丢掉：新清单比旧的少了三成以上，就保留旧的，只把新多出来的接在后面
@@ -2543,9 +2528,20 @@ function maybeRemember(){
         t = oldLines.concat(newLines.filter(function(x){ return oldLines.indexOf(x) < 0; })).join("\n");
       state.auto = t.slice(-AUTO_MAX);
     }
+    var previousUpto = state.upto;
     state.upto = last;
-    saveAuto();
-  }).catch(function(){}).then(function(){ remembering = false; });
+    if(!saveAuto()){
+      state.auto = before;
+      state.upto = previousUpto;
+      throw new Error("记忆整理结果未能保存到浏览器");
+    }
+    setRememberRetryAt(0);
+  }).catch(function(err){
+    // 不推进 upto：失败的这批新聊天仍会保留，冷却结束后再尝试，不会每条消息都重复请求。
+    setRememberRetryAt(Date.now() + REMEMBER_RETRY_WAIT);
+    showNote("L 的记忆整理这次没有成功，聊天记录不会丢失，也没有标记为已整理。稍后会再尝试。\n如果持续出现，请检查记忆模型的 API 额度和连接。" );
+    if(window.console && console.warn) console.warn("自动记忆整理失败", err);
+  }).then(function(){ remembering = false; });
 }
 
 function autosize(){
@@ -2783,6 +2779,12 @@ state.zj = newZj();
   }
   var t = lsGet("touch");
   if(t) ["head","face","body"].forEach(function(k){ state.touch[k] = Number(t[k]) || 0; });
+  // 一次性建立新的整理起点：保留旧摘要和全部聊天，只从当前最新聊天之后开始累计。
+  if(!lsGet("autoFreshStartV1")){
+    var latestTs = state.msgs.reduce(function(max, m){ return Math.max(max, Number(m.ts) || 0); }, 0);
+    state.upto = Math.max(Number(state.upto) || 0, latestTs);
+    if(lsSet("auto", {text: state.auto, upto: state.upto})) lsSet("autoFreshStartV1", true);
+  }
 })();
 checkGap();
 applyBg();
