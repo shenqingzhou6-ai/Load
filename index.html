@@ -267,21 +267,14 @@ dialog.sys .dlg{width:min(300px,82vw);background:rgba(246,246,248,.97);color:#11
 }
 dialog{overflow-y:auto}
 
-/* EmptyBox music control: isolated from the original game controls and storage. */
-#ebMusicToggle{
-  position:fixed; z-index:99999; top:10px;
-  left:max(10px, calc((100vw - 640px)/2 + 10px));
-  width:38px; height:38px; padding:0; border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  border:1px solid rgba(255,255,255,.72);
-  background:rgba(35,39,55,.72); color:#fff;
-  box-shadow:0 2px 12px rgba(0,0,0,.18);
-  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-  font-family:Georgia,serif; font-size:21px; line-height:1;
-  -webkit-tap-highlight-color:transparent;
-}
+/* 音乐按钮外观按 4.5 版还原：顶部栏内、27px 半透明圆形按钮。 */
+#ebMusicDock{display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+#ebMusicToggle{width:27px;height:27px;min-width:27px;padding:0;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(255,255,255,.18);color:var(--ink);font-size:15px;line-height:25px;text-align:center;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#ebMusicToggle.playing{background:var(--surface);border-color:var(--accent)}
 #ebMusicToggle:active{transform:scale(.94)}
-#ebMusicToggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#ebMusicToggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#ebMusicPlayer{position:fixed!important;left:-10000px!important;top:-10000px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;overflow:hidden!important}
+#ebMusicPlayer iframe{width:1px;height:1px;border:0}
 
 </style>
 <style>
@@ -294,6 +287,7 @@ dialog{overflow-y:auto}
   <div id="veilHint" aria-hidden="true">点一下屏幕</div>
 
   <div class="topbar">
+    <div id="ebMusicDock"><button id="ebMusicToggle" type="button" aria-label="播放或暂停音乐" title="播放 / 暂停音乐">♫</button></div>
     <span class="spacer"></span>
     <button class="ghost" id="hideUi" type="button">隐藏</button>
     <button class="ghost" id="openHistory" type="button">记录</button>
@@ -325,9 +319,7 @@ dialog{overflow-y:auto}
   </div>
 </div>
 
-<button id="ebMusicToggle" type="button" aria-label="开始播放音乐" title="开始播放音乐">♫</button>
-<audio id="ebMusicAudio" hidden aria-hidden="true" style="display:none" preload="none" loop playsinline
-  src="https://api.paugram.com/netease/?title=%E6%85%A2%E6%80%A7%E6%AF%92%E8%97%A5%20YuKIluv7&amp;play=true"></audio>
+<div id="ebMusicPlayer" hidden aria-hidden="true"><iframe title="音乐播放器" src="about:blank" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 
 <dialog id="intro">
   <form class="dlg" id="introForm">
@@ -2863,74 +2855,33 @@ setTimeout(function(){
 </script>
 
 <script>
-/* 独立音乐播放器：不调用、不覆盖游戏原有函数；不读写任何存档键。 */
+/* 音乐播放器按 4.5 版的网易云外链方式实现；只在用户点击后启动，不读写存档。 */
 (function(){
   "use strict";
-  var button = document.getElementById("ebMusicToggle");
-  var audio = document.getElementById("ebMusicAudio");
-  if(!button || !audio) return;
-  var resumeAfterBackground = false;
-  var resumeAfterPageShow = false;
-  var manualPaused = false;
+  var button=document.getElementById("ebMusicToggle");
+  var player=document.getElementById("ebMusicPlayer");
+  var frame=player&&player.querySelector("iframe");
+  if(!button||!player||!frame)return;
+  var playing=false;
   function paint(){
-    var playing = !audio.paused && !audio.ended;
-    button.textContent = "♫";
-    button.setAttribute("aria-label", playing ? "暂停音乐" : "开始播放音乐");
-    button.title = playing ? "点击暂停音乐" : "点击开始播放音乐";
-    button.style.opacity = playing ? "1" : ".82";
+    button.classList.toggle("playing",playing);
+    button.textContent="♫";
+    button.setAttribute("aria-label",playing?"暂停音乐":"播放或暂停音乐");
+    button.title=playing?"暂停音乐":"播放 / 暂停音乐";
   }
   function start(){
-    manualPaused = false;
-    var result;
-    try{ result = audio.play(); }catch(e){ paint(); return; }
-    if(result && typeof result.then === "function") result.then(paint).catch(paint);
-    else paint();
+    player.hidden=false;
+    frame.src="https://music.163.com/outchain/player?type=2&id=3464078137&auto=1&height=66";
+    playing=true;paint();
   }
-  button.addEventListener("click", function(e){
-    e.preventDefault(); e.stopPropagation();
-    if(audio.error){
-      window.open("https://163cn.tv/bmOrJ2EE", "_blank", "noopener");
-      return;
-    }
-    if(audio.paused || audio.ended) start();
-    else {
-      manualPaused = true;
-      resumeAfterBackground = false;
-      resumeAfterPageShow = false;
-      audio.pause(); paint();
-    }
-  });
-  // 自动播放被浏览器拦截时，游戏首次点击（例如揭开画面）就尝试启动音乐。
-  function firstGameGesture(e){
-    if(button.contains(e.target)) return; // 音乐按钮本身由它自己的 click 处理
-    document.removeEventListener("pointerdown", firstGameGesture, true);
-    if(audio.paused && !manualPaused) start();
+  function stop(){
+    frame.src="about:blank";
+    player.hidden=true;
+    playing=false;paint();
   }
-  document.addEventListener("pointerdown", firstGameGesture, true);
-  audio.addEventListener("play", paint);
-  audio.addEventListener("pause", paint);
-  audio.addEventListener("error", paint);
-  document.addEventListener("visibilitychange", function(){
-    if(document.hidden){
-      resumeAfterBackground = !audio.paused && !manualPaused;
-      if(resumeAfterBackground) audio.pause();
-    }else if(resumeAfterBackground && !manualPaused){
-      resumeAfterBackground = false;
-      start();
-    }
-  });
-  window.addEventListener("pagehide", function(){
-    resumeAfterPageShow = !audio.paused && !manualPaused;
-    audio.pause();
-  });
-  window.addEventListener("pageshow", function(){
-    if(resumeAfterPageShow && !document.hidden && !manualPaused){
-      resumeAfterPageShow = false;
-      start();
-    }
-  });
-  // 页面载入时先尝试自动播放；若浏览器限制声音自动播放，首次游戏点击会补一次尝试。
-  start();
+  button.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(playing)stop();else start();});
+  document.addEventListener("visibilitychange",function(){if(document.hidden&&playing)stop();});
+  window.addEventListener("pagehide",function(){if(playing)stop();});
   paint();
 })();
 </script>
