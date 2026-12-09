@@ -2527,7 +2527,10 @@ function maybeRemember(){
     }
     state.upto = last;
     saveAuto();
-  }).catch(function(){}).then(function(){ remembering = false; });
+  }).catch(function(err){
+    showNote("L 的记忆整理这次没有成功，聊天记录不会丢失，也没有标记为已整理。稍后会再尝试。\\n如果持续出现，请检查记忆模型的 API 额度和连接。");
+    if(window.console && console.warn) console.warn("自动记忆整理失败", err);
+  }).then(function(){ remembering = false; });
 }
 
 function autosize(){
