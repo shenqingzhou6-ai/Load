@@ -1,10 +1,10 @@
 {
   "id": "./",
   "name": "空盒子聊天",
-  "short_name": "空盒子聊天",
-  "description": "保留原始核心玩法，新增独立约会、音乐播放器和设置。",
+  "short_name": "空盒子",
+  "description": "Empty Box：空盒子 粉丝自制聊天页面",
   "lang": "zh-CN",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -12,13 +12,13 @@
   "theme_color": "#eef3f1",
   "icons": [
     {
-      "src": "img/app-icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "img/app-icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

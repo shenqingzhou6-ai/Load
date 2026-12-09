@@ -1,177 +1,62 @@
-/* 空盒子聊天 PWA 缓存。每次发布递增 CACHE_NAME，激活时清理旧缓存。 */
-const CACHE_NAME = "emptybox-chat-20261209-v1-room-api-fix";
-const APP_FILES = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./img/app-icon-192.png",
-  "./img/app-icon-512.png",
-  "./img/bar.jpg",
-  "./img/bar.webp",
-  "./img/bed1.jpg",
-  "./img/bed1.webp",
-  "./img/bed2.jpg",
-  "./img/bed2.webp",
-  "./img/booth.jpg",
-  "./img/booth.webp",
-  "./img/box.png",
-  "./img/box.webp",
-  "./img/cat1.jpg",
-  "./img/cat1.webp",
-  "./img/cat2.jpg",
-  "./img/cat2.webp",
-  "./img/cf.jpg",
-  "./img/cf.webp",
-  "./img/cz1.jpg",
-  "./img/cz1.webp",
-  "./img/cz2.jpg",
-  "./img/cz2.webp",
-  "./img/cz4.jpg",
-  "./img/cz4.webp",
-  "./img/date_mall.png",
-  "./img/date_office.png",
-  "./img/date_sakura.png",
-  "./img/dn1.jpg",
-  "./img/dn1.webp",
-  "./img/dn2.jpg",
-  "./img/dn2.webp",
-  "./img/hair0_1.jpg",
-  "./img/hair0_1.webp",
-  "./img/hair0_2.jpg",
-  "./img/hair0_2.webp",
-  "./img/hair1_1.jpg",
-  "./img/hair1_1.webp",
-  "./img/hair1_2.jpg",
-  "./img/hair1_2.webp",
-  "./img/hair2_1.jpg",
-  "./img/hair2_1.webp",
-  "./img/hair2_2.jpg",
-  "./img/hair2_2.webp",
-  "./img/hair3_1.jpg",
-  "./img/hair3_1.webp",
-  "./img/hair3_2.jpg",
-  "./img/hair3_2.webp",
-  "./img/hair4_1.jpg",
-  "./img/hair4_1.webp",
-  "./img/hair4_2.jpg",
-  "./img/hair4_2.webp",
-  "./img/kt1.jpg",
-  "./img/kt1.webp",
-  "./img/kt2.jpg",
-  "./img/kt2.webp",
-  "./img/kt3.jpg",
-  "./img/kt3.webp",
-  "./img/l0.webp",
-  "./img/l1.webp",
-  "./img/l2.webp",
-  "./img/l3.webp",
-  "./img/l4.webp",
-  "./img/l5.webp",
-  "./img/l6.webp",
-  "./img/l7.webp",
-  "./img/la0.webp",
-  "./img/la1.webp",
-  "./img/lb0.webp",
-  "./img/lb1.webp",
-  "./img/lb10.webp",
-  "./img/lb11.webp",
-  "./img/lb2.webp",
-  "./img/lb3.webp",
-  "./img/lb4.webp",
-  "./img/lb5.webp",
-  "./img/lb6.webp",
-  "./img/lb7.webp",
-  "./img/lb8.webp",
-  "./img/lb9.webp",
-  "./img/lc0.webp",
-  "./img/lc1.webp",
-  "./img/lc2.webp",
-  "./img/lc3.webp",
-  "./img/lc4.webp",
-  "./img/lc5.webp",
-  "./img/lc6.webp",
-  "./img/lp0.webp",
-  "./img/lp1.webp",
-  "./img/lp11.webp",
-  "./img/lp15.webp",
-  "./img/lp2.webp",
-  "./img/lp3.webp",
-  "./img/lp5.webp",
-  "./img/lp7.webp",
-  "./img/lp8.webp",
-  "./img/ls0.webp",
-  "./img/ls1.webp",
-  "./img/ls11.webp",
-  "./img/ls2.webp",
-  "./img/ls3.webp",
-  "./img/ls6.webp",
-  "./img/lu0.webp",
-  "./img/lu1.webp",
-  "./img/lu10.webp",
-  "./img/lu11.webp",
-  "./img/lu12.webp",
-  "./img/lu13.webp",
-  "./img/lu14.webp",
-  "./img/lu15.webp",
-  "./img/lu16.webp",
-  "./img/lu17.webp",
-  "./img/lu2.webp",
-  "./img/lu3.webp",
-  "./img/lu4.webp",
-  "./img/lu5.webp",
-  "./img/lu6.webp",
-  "./img/lu7.webp",
-  "./img/lu8.webp",
-  "./img/lu9.webp",
-  "./img/lx0.webp",
-  "./img/lx1.webp",
-  "./img/lx10.webp",
-  "./img/lx11.webp",
-  "./img/lx12.webp",
-  "./img/lx13.webp",
-  "./img/lx2.webp",
-  "./img/lx3.webp",
-  "./img/lx4.webp",
-  "./img/lx5.webp",
-  "./img/lx6.webp",
-  "./img/lx7.webp",
-  "./img/lx8.webp",
-  "./img/lx9.webp",
-  "./img/studio.jpg",
-  "./img/studio.webp",
-  "./img/zj0.webp",
-  "./img/zj1.webp",
-  "./img/zj2.webp",
-  "./img/zj3.webp",
-  "./img/zj4.webp",
-  "./img/zj5.webp",
-  "./img/zj6.webp"
-];
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
+/* 空盒子聊天 Service Worker
+ * 只处理本站同源 GET；不缓存 API、用户数据或跨域音频。
+ * 更新时只清理本项目自己的版本缓存。
+ */
+'use strict';
+const CACHE_PREFIX = 'emptybox-chat-';
+const CACHE_NAME = CACHE_PREFIX + 'shell-v1-20261209';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(SHELL);
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("emptybox-chat-") && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
-self.addEventListener("fetch", event => {
+
+self.addEventListener('fetch', event => {
   const request = event.request;
+  if(request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || request.method !== "GET") return;
-  if (request.mode === "navigate") {
-    event.respondWith(fetch(new Request(request, { cache: "no-store" })).then(response => {
-      if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+  if(url.origin !== self.location.origin) return; // API / 网易云音乐等外部请求完全放行
+
+  if(request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if(response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put('./index.html', response.clone()).catch(() => {});
+        }
+        return response;
+      } catch(error) {
+        return (await caches.match('./index.html')) || (await caches.match('./'));
       }
-      return response;
-    }).catch(() => caches.match(request).then(hit => hit || caches.match("./index.html"))));
+    })());
     return;
   }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response && response.ok) {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+
+  // 同源静态资源：优先取网络最新版本；离线时再使用缓存。
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if(response && response.ok && response.type === 'basic') {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch(error) {
+      return (await caches.match(request)) || Response.error();
     }
-    return response;
-  })));
+  })());
 });
