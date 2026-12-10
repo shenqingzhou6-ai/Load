@@ -2488,11 +2488,11 @@ $("closeSkin").addEventListener("click", function(){ closeDlg(skinDlg); });
 loadSkins(function(){ if(Object.keys(SKIN).length) renderScene(); });
 
 /* ---------- 自动记忆：聊得够多时，把较早的对话整理成“他自己记住的事” ---------- */
-var REMEMBER_AT = 40;   // 还没整理过的消息攒到这么多条就整理一次
+var REMEMBER_AT = 50;   // 攒到 50 条时，扣除最近保留的 10 条，整理前 40 条
 var KEEP_RECENT = 10;   // 最近这几条先不整理，留到下一次
 var AUTO_MAX = 6000;
 var remembering = false;
-var rememberBatchSize = 30; // 自适应批次：截断时缩小，成功后逐步恢复
+var rememberBatchSize = 40; // 自适应批次：截断时缩小，成功后逐步恢复，最高 40 条
 function maybeRemember(){
   if(remembering || !state.key) return;
   var fresh = state.msgs.filter(function(m){ return (m.ts || 0) > state.upto && m.r !== "ev"; });
@@ -2532,7 +2532,7 @@ function maybeRemember(){
     }
     state.upto = last;
     saveAuto();
-    rememberBatchSize = Math.min(30, rememberBatchSize + 5);
+    rememberBatchSize = Math.min(40, rememberBatchSize + 5);
   }).catch(function(err){
     var message = String(err && err.message || err || "未知错误").slice(0, 500);
     if(/截断|max_tokens|too long|too large|context length|上下文|长度/.test(message)) rememberBatchSize = Math.max(5, Math.floor(rememberBatchSize / 2));
