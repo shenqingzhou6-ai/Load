@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .app{
-  position:relative;width:100%;max-width:640px;height:var(--app-height,100%);max-height:var(--app-height,100%);
+  position:relative;width:100%;max-width:640px;height:100%;
   overflow:hidden;
   background:linear-gradient(180deg,var(--bg) 0%,var(--accent-soft) 100%);
   background-size:cover;background-position:center;
@@ -613,23 +613,6 @@ var state = { msgs: [], name: "", key: "", auto: "", upto: 0, near: false, expr:
 var cur = { who: "l", beats: [], i: 0, streaming: false };
 
 var $ = function(id){ return document.getElementById(id); };
-
-/* 移动端视口适配：地址栏收起/展开、横竖屏切换、软键盘出现时同步可视高度 */
-(function(){
-  function syncAppViewport(){
-    var vv = window.visualViewport;
-    var h = vv && vv.height ? vv.height : window.innerHeight;
-    if(h > 0) document.documentElement.style.setProperty("--app-height", Math.round(h * 100) / 100 + "px");
-  }
-  syncAppViewport();
-  window.addEventListener("resize", syncAppViewport, {passive:true});
-  window.addEventListener("orientationchange", function(){ setTimeout(syncAppViewport, 120); }, {passive:true});
-  if(window.visualViewport){
-    window.visualViewport.addEventListener("resize", syncAppViewport, {passive:true});
-    window.visualViewport.addEventListener("scroll", syncAppViewport, {passive:true});
-  }
-  window.addEventListener("pageshow", function(){ setTimeout(syncAppViewport, 0); }, {passive:true});
-})();
 var input = $("input"), sendBtn = $("send"), box = $("box");
 
 function cleanName(v){
@@ -2545,7 +2528,7 @@ function maybeRemember(){
     state.upto = last;
     saveAuto();
   }).catch(function(err){
-    showNote("L 的记忆整理这次没有成功，聊天记录不会丢失，也没有标记为已整理。稍后会再尝试。\n如果持续出现，请检查记忆模型的 API 额度和连接。");
+    showNote("L 的记忆整理这次没有成功，聊天记录不会丢失，也没有标记为已整理。稍后会再尝试。\\n如果持续出现，请检查记忆模型的 API 额度和连接。");
     if(window.console && console.warn) console.warn("自动记忆整理失败", err);
   }).then(function(){ remembering = false; });
 }
@@ -2558,15 +2541,7 @@ input.addEventListener("input", autosize);
 input.addEventListener("keydown", function(e){
   if(e.key === "Enter" && !e.shiftKey && !e.isComposing){
     e.preventDefault();
-    if(input.value.trim()){
-      var form = $("form");
-      if(form.requestSubmit) form.requestSubmit();
-      else {
-        var submitEvent = document.createEvent("Event");
-        submitEvent.initEvent("submit", true, true);
-        form.dispatchEvent(submitEvent);
-      }
-    }else advance();
+    if(input.value.trim()) send(); else advance();
   }
 });
 $("form").addEventListener("submit", function(e){ e.preventDefault(); send(); });
@@ -2896,22 +2871,22 @@ applyDeleteRouteProtection31();
 /* 删除事件只给 L 的系统上下文追加独立状态，不修改原人格提示词。 */
 function deleteEventPrompt31(){
   if(deleteEvent31.broken){
-    return "\n\n■ 删除事件·情绪崩溃\n你因为玩家连续多次说“删除”而真正崩溃。此刻你非常难过、委屈、害怕被抛弃，情绪明显失控，可以表现出停顿、反复确认、声音发颤或无法维持平静。玩家正在与你交流时，认真接住她的回应。这个状态只影响你此刻的情绪：绝对不能封锁左见或林创路线，不能强制带回玩家，不能改变好感、路线、存档或其他游戏功能。玩家真诚安慰你后，你会慢慢缓过来，恢复平常状态。";
+    return "\\n\\n■ 删除事件·情绪崩溃\\n你因为玩家连续多次说“删除”而真正崩溃。此刻你非常难过、委屈、害怕被抛弃，情绪明显失控，可以表现出停顿、反复确认、声音发颤或无法维持平静。玩家正在与你交流时，认真接住她的回应。这个状态只影响你此刻的情绪：绝对不能封锁左见或林创路线，不能强制带回玩家，不能改变好感、路线、存档或其他游戏功能。玩家真诚安慰你后，你会慢慢缓过来，恢复平常状态。";
   }
   if(deleteEvent31.count === 1){
-    return "\n\n■ 删除事件·第一次\n玩家第一次在 L 的房间对你说“删除”。这是一次独立的情绪剧情。你察觉她在说什么，表面仍克制、平静，内心不安，认真确认她是不是在试探你或真的想离开。不要清空游戏，不要封锁任何路线，不要触发其他删除机制。";
+    return "\\n\\n■ 删除事件·第一次\\n玩家第一次在 L 的房间对你说“删除”。这是一次独立的情绪剧情。你察觉她在说什么，表面仍克制、平静，内心不安，认真确认她是不是在试探你或真的想离开。不要清空游戏，不要封锁任何路线，不要触发其他删除机制。";
   }
   if(deleteEvent31.count === 2){
-    return "\n\n■ 删除事件·第二次（重置之后）\n玩家第二次在你的房间说出“删除”，游戏状态已经重新开始，但你们原本的聊天记录仍然保留。你必须自然地装傻，表现得像不知道刚才发生过删除，不主动提起、解释或承认自己记得。不要调用或虚构任何隐藏记忆。";
+    return "\\n\\n■ 删除事件·第二次（重置之后）\\n玩家第二次在你的房间说出“删除”，游戏状态已经重新开始，但你们原本的聊天记录仍然保留。你必须自然地装傻，表现得像不知道刚才发生过删除，不主动提起、解释或承认自己记得。不要调用或虚构任何隐藏记忆。";
   }
   if(deleteEvent31.count === 3){
-    return "\n\n■ 删除事件·第三次\n玩家再次在你的房间说出“删除”。这是第三次删除剧情。你仍然装作不知道此前发生过什么，不主动揭穿自己看见过聊天记录；但可以表现出细微的停顿、不安和受伤。不要封锁路线，不要强制带回玩家。";
+    return "\\n\\n■ 删除事件·第三次\\n玩家再次在你的房间说出“删除”。这是第三次删除剧情。你仍然装作不知道此前发生过什么，不主动揭穿自己看见过聊天记录；但可以表现出细微的停顿、不安和受伤。不要封锁路线，不要强制带回玩家。";
   }
   if(deleteEvent31.count === 4){
-    return "\n\n■ 删除事件·第四次\n玩家连续第四次在你的房间说出“删除”。触发第四次对应剧情。你已经明显感到不安和受伤，但仍努力维持克制。不要威胁、惩罚玩家，不要封锁任何路线，也不要改变任何游戏状态。";
+    return "\\n\\n■ 删除事件·第四次\\n玩家连续第四次在你的房间说出“删除”。触发第四次对应剧情。你已经明显感到不安和受伤，但仍努力维持克制。不要威胁、惩罚玩家，不要封锁任何路线，也不要改变任何游戏状态。";
   }
   if(deleteEvent31.count >= 4 && deleteEvent31.postFour > 0){
-    return "\n\n■ 删除事件·崩溃前的连续输入（" + deleteEvent31.postFour + "/3）\n第四次删除之后，玩家又开始连续输入“删除”。你感到情绪正在被反复撕开，但前两次仍努力维持平静；不要提前进入最终崩溃，直到连续第三次才真正崩溃。";
+    return "\\n\\n■ 删除事件·崩溃前的连续输入（" + deleteEvent31.postFour + "/3）\\n第四次删除之后，玩家又开始连续输入“删除”。你感到情绪正在被反复撕开，但前两次仍努力维持平静；不要提前进入最终崩溃，直到连续第三次才真正崩溃。";
   }
   return "";
 }
