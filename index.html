@@ -2492,11 +2492,12 @@ var REMEMBER_AT = 40;   // 还没整理过的消息攒到这么多条就整理�
 var KEEP_RECENT = 10;   // 最近这几条先不整理，留到下一次
 var AUTO_MAX = 6000;
 var remembering = false;
+var rememberBatchSize = 30; // 自适应批次：截断时缩小，成功后逐步恢复
 function maybeRemember(){
   if(remembering || !state.key) return;
   var fresh = state.msgs.filter(function(m){ return (m.ts || 0) > state.upto && m.r !== "ev"; });
   if(fresh.length < REMEMBER_AT) return;
-  var batch = fresh.slice(0, fresh.length - KEEP_RECENT);
+  var batch = fresh.slice(0, Math.min(fresh.length - KEEP_RECENT, rememberBatchSize));
   var last = batch[batch.length - 1].ts;
   var talk = batch.map(function(m){
     var t = String(m.t).replace(/\*[^*\n]*\*/g, "").replace(/\s+/g, " ").trim();
@@ -2518,9 +2519,9 @@ function maybeRemember(){
   var when = (d0.getMonth() + 1) + "/" + d0.getDate() + (d1.getDate() !== d0.getDate() ? "～" + (d1.getMonth() + 1) + "/" + d1.getDate() : "");
   var ask = "【之前记住的事】\n" + (before.trim() || "（空）") + "\n\n【这一段聊天（" + when + "）】\n" + talk;
   remembering = true;
-  callClaude(rules, [{role: "user", content: ask}], {model: line().memory, maxTokens: 2500, noThink: true}).then(function(res){
+  callClaude(rules, [{role: "user", content: ask}], {model: line().memory, maxTokens: 6000, noThink: true}).then(function(res){
     var t = String(res.text || "").trim();
-    if(res.truncated) throw new Error("记忆整理输出被截断（达到 max_tokens=2500），没有提交进度。");
+    if(res.truncated) throw new Error("记忆整理输出被截断（达到 max_tokens=6000），没有提交进度；下一次尝试会自动缩小整理批次。");
     if(!t) throw new Error("记忆模型返回空内容，没有提交进度。");
     if(state.auto !== before) return;   // 整理期间被清空过：这次不写
     if(t !== "无"){
@@ -2531,10 +2532,12 @@ function maybeRemember(){
     }
     state.upto = last;
     saveAuto();
+    rememberBatchSize = Math.min(30, rememberBatchSize + 5);
   }).catch(function(err){
     var message = String(err && err.message || err || "未知错误").slice(0, 500);
+    if(/截断|max_tokens|too long|too large|context length|上下文|长度/.test(message)) rememberBatchSize = Math.max(5, Math.floor(rememberBatchSize / 2));
     if(window.console && console.error) console.error("L 记忆整理失败：", err);
-    showNote("L 记忆整理失败：\n" + message + "\n\n未推进整理进度。下一次 L 回复后会立即再次尝试。");
+    showNote("L 记忆整理失败：\n" + message + "\n\n未推进整理进度，也没有设置冷却。下一次 L 回复后会立即再次尝试；当前整理批次已调整为 " + rememberBatchSize + " 条。");
   }).then(function(){ remembering = false; });
 }
 
