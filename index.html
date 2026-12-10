@@ -945,9 +945,16 @@ function callClaude(system, messages, opts){
     }
     if(!live){
       return r.json().then(function(d){
+        // 有些兼容接口会用 HTTP 200 返回错误对象；不能把它误判成空回复。
+        if(d && (d.type === "error" || d.error)){
+          var detail = (d.error && (d.error.message || d.error.type)) || "模型返回了错误响应";
+          var apiError = new Error("记忆接口错误：" + detail);
+          apiError.status = (d.error && d.error.type) || 200;
+          throw apiError;
+        }
         var text = ((d && d.content) || []).filter(function(b){ return b.type === "text"; })
           .map(function(b){ return b.text; }).join("");
-        return { text: text, truncated: d && d.stop_reason === "max_tokens" };
+        return { text: text, truncated: d && d.stop_reason === "max_tokens", stopReason: d && d.stop_reason };
       });
     }
     var text = "", stop = null, rest = "";
@@ -2513,10 +2520,10 @@ function maybeRemember(){
   remembering = true;
   callClaude(rules, [{role: "user", content: ask}], {model: line().memory, maxTokens: 2500, noThink: true}).then(function(res){
     var t = String(res.text || "").trim();
-    if(!t || res.truncated) return;
+    if(res.truncated) throw new Error("记忆整理输出被截断（达到 max_tokens=2500），没有提交进度。");
+    if(!t) throw new Error("记忆模型返回空内容，没有提交进度。");
     if(state.auto !== before) return;   // 整理期间被清空过：这次不写
     if(t !== "无"){
-      // 整理的模型偶尔会把旧的一大片丢掉：新清单比旧的少了三成以上，就保留旧的，只把新多出来的接在后面
       var oldLines = before.split("\n").filter(function(x){ return x.trim(); }), newLines = t.split("\n").filter(function(x){ return x.trim(); });
       if(oldLines.length >= 10 && newLines.length < oldLines.length * 0.7)
         t = oldLines.concat(newLines.filter(function(x){ return oldLines.indexOf(x) < 0; })).join("\n");
@@ -2524,7 +2531,11 @@ function maybeRemember(){
     }
     state.upto = last;
     saveAuto();
-  }).catch(function(){}).then(function(){ remembering = false; });
+  }).catch(function(err){
+    var message = String(err && err.message || err || "未知错误").slice(0, 500);
+    if(window.console && console.error) console.error("L 记忆整理失败：", err);
+    showNote("L 记忆整理失败：\n" + message + "\n\n未推进整理进度。下一次 L 回复后会立即再次尝试。");
+  }).then(function(){ remembering = false; });
 }
 
 function autosize(){
