@@ -372,7 +372,7 @@ dialog{overflow-y:auto}
     <p class="sysMsg" id="screenMsg"></p>
     <p class="sysFine" id="screenFine"></p>
     <input type="file" id="screenPic" accept="image/*" hidden>
-    <div class="sysBtns"><button class="sysNo" id="screenNo" type="button">好</button><button class="sysGo" id="screenGo" type="button">当然可以</button></div>
+    <div class="sysBtns"><button class="sysNo" id="screenNo" type="button">不要</button><button class="sysGo" id="screenGo" type="button">好</button></div>
   </div>
 </dialog>
 <dialog id="outDlg">
@@ -945,16 +945,9 @@ function callClaude(system, messages, opts){
     }
     if(!live){
       return r.json().then(function(d){
-        // 有些兼容接口会用 HTTP 200 返回错误对象；不能把它误判成空回复。
-        if(d && (d.type === "error" || d.error)){
-          var detail = (d.error && (d.error.message || d.error.type)) || "模型返回了错误响应";
-          var apiError = new Error("记忆接口错误：" + detail);
-          apiError.status = (d.error && d.error.type) || 200;
-          throw apiError;
-        }
         var text = ((d && d.content) || []).filter(function(b){ return b.type === "text"; })
           .map(function(b){ return b.text; }).join("");
-        return { text: text, truncated: d && d.stop_reason === "max_tokens", stopReason: d && d.stop_reason };
+        return { text: text, truncated: d && d.stop_reason === "max_tokens" };
       });
     }
     var text = "", stop = null, rest = "";
@@ -1526,10 +1519,8 @@ function refused(){
       : "你有一点失落，也有一点不甘心，嘴上说那算了，心里还惦记着，可能过一会儿还想再要一次。不发火，不纠缠。") + "）",
     "〔你没有给他看" + what + "〕");
 }
-$("screenNo").addEventListener("click", advanceScreen);
-$("screenGo").addEventListener("click", advanceScreen);
-function advanceScreen(event){
-  event.preventDefault();
+$("screenNo").addEventListener("click", function(e){ e.preventDefault(); $("screenGo").click(); });
+$("screenGo").addEventListener("click", function(){
   if(SHARE){
     closeDlg(screenDlg);
     grabScreen().then(sawScreen).catch(function(e){
@@ -1547,11 +1538,11 @@ function advanceScreen(event){
     return;
   }
   $("screenPic").click();
-}
+});
 $("screenPic").addEventListener("change", function(){
   var f = this.files && this.files[0];
   this.value = "";
-  if(!f) return;   // 没选：窗口还开着，可以再选，也可以点“算了”
+  if(!f) return;   // 没选：窗口还开着，可以再选
   closeDlg(screenDlg);
   shrink(f).then(sawPhone).catch(function(){ showNote("这张截图打不开。\n换一张再试。"); });
 });
@@ -2488,16 +2479,16 @@ $("closeSkin").addEventListener("click", function(){ closeDlg(skinDlg); });
 loadSkins(function(){ if(Object.keys(SKIN).length) renderScene(); });
 
 /* ---------- 自动记忆：聊得够多时，把较早的对话整理成“他自己记住的事” ---------- */
-var REMEMBER_AT = 50;   // 攒到 50 条时，扣除最近保留的 10 条，整理前 40 条
+var REMEMBER_AT = 40;   // 还没整理过的消息攒到这么多条就整理一次
 var KEEP_RECENT = 10;   // 最近这几条先不整理，留到下一次
 var AUTO_MAX = 6000;
 var remembering = false;
-var rememberBatchSize = 40; // 自适应批次：截断时缩小，成功后逐步恢复，最高 40 条
 function maybeRemember(){
   if(remembering || !state.key) return;
   var fresh = state.msgs.filter(function(m){ return (m.ts || 0) > state.upto && m.r !== "ev"; });
   if(fresh.length < REMEMBER_AT) return;
-  var batch = fresh.slice(0, Math.min(fresh.length - KEEP_RECENT, rememberBatchSize));
+  // 一次最多整理 80 条：攒了很久的人分几次慢慢补上，不会一次塞太多
+  var batch = fresh.slice(0, Math.min(fresh.length - KEEP_RECENT, 80));
   var last = batch[batch.length - 1].ts;
   var talk = batch.map(function(m){
     var t = String(m.t).replace(/\*[^*\n]*\*/g, "").replace(/\s+/g, " ").trim();
@@ -2519,26 +2510,25 @@ function maybeRemember(){
   var when = (d0.getMonth() + 1) + "/" + d0.getDate() + (d1.getDate() !== d0.getDate() ? "～" + (d1.getMonth() + 1) + "/" + d1.getDate() : "");
   var ask = "【之前记住的事】\n" + (before.trim() || "（空）") + "\n\n【这一段聊天（" + when + "）】\n" + talk;
   remembering = true;
-  callClaude(rules, [{role: "user", content: ask}], {model: line().memory, maxTokens: 6000, noThink: true}).then(function(res){
+  callClaude(rules, [{role: "user", content: ask}], {model: line().memory, maxTokens: 8000, noThink: true}).then(function(res){
     var t = String(res.text || "").trim();
-    if(res.truncated) throw new Error("记忆整理输出被截断（达到 max_tokens=6000），没有提交进度；下一次尝试会自动缩小整理批次。");
-    if(!t) throw new Error("记忆模型返回空内容，没有提交进度。");
+    if(!t) return;
+    // 清单写到一半被截断：只要写完整的那些行。下面会把旧清单里没写到的补回来，不会因此丢东西，也不会卡住不再更新
+    var cut = !!res.truncated;
+    if(cut) t = t.split("\n").slice(0, -1).join("\n").trim();
+    if(!t) return;
     if(state.auto !== before) return;   // 整理期间被清空过：这次不写
     if(t !== "无"){
+      // 整理的模型偶尔会把旧的一大片丢掉：新清单比旧的少了三成以上，就保留旧的，只把新多出来的接在后面
       var oldLines = before.split("\n").filter(function(x){ return x.trim(); }), newLines = t.split("\n").filter(function(x){ return x.trim(); });
-      if(oldLines.length >= 10 && newLines.length < oldLines.length * 0.7)
+      if(cut || (oldLines.length >= 10 && newLines.length < oldLines.length * 0.7))
         t = oldLines.concat(newLines.filter(function(x){ return oldLines.indexOf(x) < 0; })).join("\n");
-      state.auto = t.slice(-AUTO_MAX);
+      if(t.length > AUTO_MAX){ t = t.slice(-AUTO_MAX); t = t.slice(t.indexOf("\n") + 1); }   // 太长时去掉最早的几行，按整行去
+      state.auto = t;
     }
     state.upto = last;
     saveAuto();
-    rememberBatchSize = Math.min(40, rememberBatchSize + 5);
-  }).catch(function(err){
-    var message = String(err && err.message || err || "未知错误").slice(0, 500);
-    if(/截断|max_tokens|too long|too large|context length|上下文|长度/.test(message)) rememberBatchSize = Math.max(5, Math.floor(rememberBatchSize / 2));
-    if(window.console && console.error) console.error("L 记忆整理失败：", err);
-    showNote("L 记忆整理失败：\n" + message + "\n\n未推进整理进度，也没有设置冷却。下一次 L 回复后会立即再次尝试；当前整理批次已调整为 " + rememberBatchSize + " 条。");
-  }).then(function(){ remembering = false; });
+  }).catch(function(){}).then(function(){ remembering = false; });
 }
 
 function autosize(){
